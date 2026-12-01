@@ -33,3 +33,6 @@ Thumbs.db
 /CLAUDE.md
 /AGENTS.md
 /boost.json
+
+# Arquivos de referência do cliente (planilhas com dados reais) — nunca vão para o repositório
+/docs/referencias

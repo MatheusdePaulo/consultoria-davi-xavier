@@ -8,10 +8,11 @@ Domínio: **davirxavier.com**
 
 ## Stack
 
-- **Laravel 13** (PHP 8.3) — rotas e views Blade
+- **Laravel 13** (PHP 8.3) — rotas, views Blade e painel administrativo
 - **Tailwind CSS 3.4** com tokens de cor e fonte vindos do Figma
 - **Vite 6** como bundler
-- JavaScript puro nas interações (carrosséis, animações por `IntersectionObserver`, chat)
+- JavaScript puro nas interações do site (carrosséis, animações por `IntersectionObserver`, chat) e Alpine.js no painel
+- PHPUnit + GitHub Actions (testes, Pint e `composer audit` a cada push)
 
 ## Páginas
 
@@ -21,6 +22,7 @@ Domínio: **davirxavier.com**
 | `/site`         | `pages.landing.index` | Landing page da consultoria                                       |
 | `/chat`         | `pages.chatbot`       | Chat com triagem do lead (consentimento LGPD → perfil → WhatsApp) |
 | `/chat/duvidas` | `pages.chatbot`       | Chat só de dúvidas; abre num painel flutuante dentro da landing   |
+| `/painel`       | `admin.*`             | Painel administrativo (login obrigatório) — em construção por fases |
 
 ### Landing page
 
@@ -40,9 +42,31 @@ composer install
 npm install
 cp .env.example .env
 php artisan key:generate
+php artisan migrate --seed   # cria usuários de EXEMPLO do painel (nunca em produção)
 
 composer run dev    # servidor Laravel + Vite
+php artisan test    # testes
 ```
+
+Painel local: `/painel` com `davi@exemplo.test` (dono) ou `assistente@exemplo.test`, senha `Demo@DXavier2026`.
+
+Em produção, crie o primeiro acesso pelo terminal (a senha é gerada e mostrada uma vez):
+
+```bash
+php artisan admin:create-user email@dominio.com --name="Davi Xavier" --role=owner
+```
+
+## Painel administrativo
+
+Entregue por fases (detalhes e escolhas em [`docs/DECISOES.md`](docs/DECISOES.md)):
+
+1. **Base** ✅ — login com limite de tentativas, perfis (dono / assistente), usuários, configurações, textos de compliance, auditoria e CI.
+2. Leads & métricas (substitui a planilha de acompanhamento mensal)
+3. Alunos, pagamentos e renovações
+4. Resultados (galeria de antes/depois com termo de autorização)
+5. Marketing e avaliações
+6. Chatbot com IA e conteúdo do site
+7. Segurança, LGPD e deploy na Hostinger
 
 Para produção: `npm run build` (gera `public/build`) e aponte o domínio para a pasta `public/`.
 
