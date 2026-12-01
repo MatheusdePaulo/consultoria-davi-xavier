@@ -10,6 +10,11 @@
 
 body { @apply bg-davi-black font-poppins text-davi-text antialiased; }
 [x-cloak] { display: none !important; }
+/* Listas de opções dos <select>: o navegador (Windows/Chrome) abre a lista com fundo BRANCO
+   e herdava a letra branca do campo. Lista escura + letra clara em todo o painel. */
+select { color-scheme: dark; }
+select option, select optgroup { background-color: #111111; color: #ffffff; }
+select option:checked { background-color: #7D0300; color: #ffffff; }
 
 @layer components {
     .adm-card { @apply rounded-2xl border border-white/10 bg-[#0b0b0b] p-5 sm:p-6; }

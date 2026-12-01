@@ -15,8 +15,9 @@
     $user = auth()->user();
     $navigation = [
         ['label' => 'Visão geral', 'route' => 'admin.dashboard', 'icon' => 'M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z'],
-        ['label' => 'Leads & FUP', 'soon' => 'Fase 2', 'icon' => 'M16 11a4 4 0 1 0-8 0M3 20a7 7 0 0 1 18 0'],
-        ['label' => 'Registro do dia', 'soon' => 'Fase 2', 'icon' => 'M7 3v3m10-3v3M4 9h16M5 5h14v15H5z'],
+        ['label' => 'Leads & FUP', 'route' => 'admin.leads.index', 'match' => 'admin.leads.*', 'icon' => 'M16 11a4 4 0 1 0-8 0M3 20a7 7 0 0 1 18 0'],
+        ['label' => 'Registro do dia', 'route' => 'admin.daily-entries.edit', 'match' => 'admin.daily-entries.*', 'icon' => 'M7 3v3m10-3v3M4 9h16M5 5h14v15H5z'],
+        ['label' => 'Automação', 'route' => 'admin.automation.edit', 'match' => 'admin.automation.*', 'can' => 'manage-settings', 'icon' => 'M13 3 4 14h7l-1 7 9-11h-7l1-7Z'],
         ['label' => 'Alunos', 'soon' => 'Fase 3', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0'],
         ['label' => 'Resultados', 'soon' => 'Fase 4', 'icon' => 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],
         ['label' => 'Marketing', 'soon' => 'Fase 5', 'icon' => 'M3 11v2l13 5V6L3 11Zm13-5 4-2v16l-4-2'],
@@ -55,7 +56,8 @@
 
         <nav class="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-1" aria-label="Menu do painel">
             @foreach ($navigation as $item)
-                <x-admin.nav-link :href="isset($item['route']) ? route($item['route']) : null" :active="isset($item['route']) && request()->routeIs($item['route'])" :soon="$item['soon'] ?? null">
+                @continue(isset($item['can']) && ! $user->can($item['can']))
+                <x-admin.nav-link :href="isset($item['route']) ? route($item['route']) : null" :active="isset($item['route']) && request()->routeIs($item['match'] ?? $item['route'])" :soon="$item['soon'] ?? null">
                     <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $item['icon'] }}"/></svg>
                     {{ $item['label'] }}
                 </x-admin.nav-link>
