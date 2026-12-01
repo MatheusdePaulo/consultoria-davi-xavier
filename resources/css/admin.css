@@ -1,0 +1,40 @@
+/* =====================================================================
+   PAINEL ADMIN — mesmo design system do site (dark, vermelho, cards),
+   mas com botões calmos (sem pulsar) para uso diário. Mobile-first.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-davi-black font-poppins text-davi-text antialiased; }
+[x-cloak] { display: none !important; }
+
+@layer components {
+    .adm-card { @apply rounded-2xl border border-white/10 bg-[#0b0b0b] p-5 sm:p-6; }
+    .adm-card-accent { @apply border-davi-red-dark shadow-[0_0_30px_-12px_rgba(225,6,0,.6)]; }
+    .adm-title { @apply font-poppins font-title text-white text-xl sm:text-2xl; }
+    .adm-subtitle { @apply font-semibold text-white text-base; }
+    .adm-muted { @apply text-sm text-davi-silver; }
+
+    .adm-label { @apply block mb-1.5 text-sm font-semibold text-white; }
+    .adm-input { @apply block w-full h-12 px-4 rounded-xl bg-white/5 border border-white/10 text-white text-base placeholder-white/30 outline-none transition-colors focus:border-davi-red focus:bg-white/[0.07]; }
+    textarea.adm-input { @apply h-auto py-3 leading-relaxed; }
+    select.adm-input { @apply pr-10; }
+    .adm-hint { @apply mt-1.5 text-xs text-davi-silver; }
+    .adm-error { @apply mt-1.5 text-sm text-red-400; }
+
+    .adm-btn { @apply inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-davi-red text-white font-semibold text-sm transition hover:brightness-110 active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60; }
+    .adm-btn-ghost { @apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full border border-white/15 text-white font-semibold text-sm transition hover:border-white/40 hover:bg-white/5; }
+
+    .adm-badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+
+    .adm-table { @apply w-full text-left text-sm; }
+    .adm-table th { @apply px-4 py-3 text-xs font-semibold uppercase tracking-wider text-davi-silver border-b border-white/10; }
+    .adm-table td { @apply px-4 py-3 border-b border-white/5 align-top; }
+
+    .adm-nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-davi-text transition-colors hover:bg-white/5 hover:text-white; }
+    .adm-nav-link.is-active { @apply bg-davi-red/15 text-white ring-1 ring-davi-red/50; }
+    .adm-nav-link.is-soon { @apply cursor-default opacity-45 hover:bg-transparent hover:text-davi-text; }
+}
