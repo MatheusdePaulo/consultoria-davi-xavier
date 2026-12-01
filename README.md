@@ -50,6 +50,15 @@ php artisan test    # testes
 
 Painel local: `/painel` com `davi@exemplo.test` (dono) ou `assistente@exemplo.test`, senha `Demo@DXavier2026`.
 
+Para recriar os dados de exemplo do zero: `php artisan app:seed-demo --fresh` (bloqueado em produção).
+
+Importar a planilha antiga pelo terminal (ou em Painel → Automação):
+
+```bash
+php artisan metrics:import-xlsx caminho/planilha.xlsx --dry-run   # só mostra
+php artisan metrics:import-xlsx caminho/planilha.xlsx --force     # grava
+```
+
 Em produção, crie o primeiro acesso pelo terminal (a senha é gerada e mostrada uma vez):
 
 ```bash
@@ -61,7 +70,7 @@ php artisan admin:create-user email@dominio.com --name="Davi Xavier" --role=owne
 Entregue por fases (detalhes e escolhas em [`docs/DECISOES.md`](docs/DECISOES.md)):
 
 1. **Base** ✅ — login com limite de tentativas, perfis (dono / assistente), usuários, configurações, textos de compliance, auditoria e CI.
-2. Leads & métricas (substitui a planilha de acompanhamento mensal)
+2. **Leads & métricas** ✅ — funil com histórico, vendas nova/FUP automáticas, registro do dia, visão geral com KPIs, metas, gráficos, importador da planilha antiga e relatório em PDF/XLSX.
 3. Alunos, pagamentos e renovações
 4. Resultados (galeria de antes/depois com termo de autorização)
 5. Marketing e avaliações

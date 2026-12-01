@@ -43,3 +43,49 @@ era diferente do que foi descrito. Formato: **decisão** — motivo.
 - **Sem Content-Security-Policy por enquanto** — as páginas públicas usam scripts inline. Fica para a revisão de segurança da Fase 7.
 - **CI no GitHub Actions** (`.github/workflows/tests.yml`): `composer audit`, build do Vite, Pint e testes a cada push/PR.
 - **PHPUnit** (já instalado no projeto) em vez de Pest — evita trocar a ferramenta de testes.
+
+## Fase 2 — Leads & métricas (substitui a planilha)
+
+### De onde vem cada número
+| Indicador | Fonte |
+|---|---|
+| Boas-vindas, Respostas | Mudança do lead para a etapa (no dia em que aconteceu) **+** lançamento manual no Registro do dia (contatos que não viraram lead no sistema) |
+| Agendado, Realizado, No-show | Mudança do lead para a etapa |
+| Vendas / Vendas FUP | Venda registrada no lead. É **Venda FUP** se o lead passou pela etapa FUP antes; senão, **Venda nova** (automático) |
+| Fat. Bruto | Soma dos valores das vendas |
+| Fat. Caixa | Registro do dia (na Fase 3 os pagamentos dos alunos também entram aqui) |
+| Histórico importado | Colunas `legacy_*` do Registro do dia, preenchidas só pelo importador |
+
+- **A data que conta é a do evento (`occurred_at`), não a do clique** — dá para lançar com data retroativa ("Quando") e o número cai no dia certo.
+- **Reagendar conta como novo agendamento** (cada ida para "Agendado" soma 1).
+- **"Venda" não aparece nos botões de etapa:** só entra registrando a venda com valor, para o Fat. Bruto nunca ficar sem valor.
+- **"Desfazer a última mudança de etapa"** existe para clique errado. Venda não se desfaz por ali.
+- **Assistente** não vê valores em dinheiro (KPIs, venda, caixa, exportação) — gate `access-finance`.
+- **Exclusão de lead é definitiva** (LGPD) e só o dono faz; a venda fica, sem o vínculo, para não mudar o faturamento passado.
+
+### Fórmulas — erros da planilha antiga que NÃO foram replicados
+- **Semanas** somam só os dias da semana configurada (a planilha tinha `G17 = SUM(AB4:AF5)`, linha errada).
+- **Nenhum valor fixo** (a planilha tinha `C19 = 1` digitado).
+- **Fat. Caixa semanal/total** sempre calculado (faltava a fórmula em `D22`, por isso o compilado mostrava caixa 0).
+- **No-show % = no-shows ÷ agendados, uma divisão só** (a planilha dividia de novo em `C30`).
+- **Taxas sem base** (divisor zero) aparecem como "—", não `#DIV/0!`.
+- **Rótulos corrigidos:** "Respostas" e "Boas-vindas".
+- **"Curso" (célula R19)** estava vazio e sem fórmula na planilha: não foi incluído. Se for um indicador, me digam o que conta.
+
+### Importador
+- **Os dias são lidos pela posição da coluna** (C = dia 1, D = dia 2…). Na planilha de abril, 25 das 30 datas da linha 2 são de **outubro** de 2026 (e as 5 de T, Y, AA, AC, AE são de abril). O importador avisa a divergência e segue pela posição.
+- **O ano vem das datas da planilha** (o mais frequente) — dá para informar outro na tela ou no comando.
+- **Só valores digitados são importados**; fórmulas da planilha são ignoradas e recalculadas.
+- **Reimportar o mesmo mês substitui** os números do mês e não duplica leads (mesmo telefone ou, sem telefone, mesmo nome).
+- **Leads da tabela "Fechamento/FUP"** entram na etapa FUP, origem "Outro", com potencial, próximo passo e objeção.
+- **A planilha real do cliente não vai para o Git** (`docs/referencias/` ignorado). Os testes recriam a aba de abril com os mesmos números e os mesmos erros (`tests/Support/LegacySpreadsheetFixture.php`).
+
+### Outras escolhas
+- **Ficha do lead em página própria**, não em gaveta (drawer): funciona melhor no celular e o link pode ser compartilhado.
+- **Kanban ficou para depois** (era opcional no briefing). A lista tem filtros por etapa e "FUP vencido".
+- **Leads automáticos do chatbot ficam para a Fase 6**, junto com o back-end do chat. Hoje o chat é um roteiro no navegador e **não pede telefone**, então ainda não gera um lead útil.
+- **Gráficos em SVG/CSS no próprio Blade**, sem biblioteca de gráficos (nada novo para carregar no celular).
+- **Cache das métricas:** só os números por dia vão para o cache (array simples; o Laravel 13 bloqueia objetos no cache por segurança). Qualquer alteração em eventos, vendas ou registros do dia invalida na hora.
+- **Exportação XLSX com fórmulas** (as somas semanais e o compilado são fórmulas certas, para conferir no Excel). O PDF sai em A4 paisagem.
+- **Bibliotecas novas (aprovadas):** `phpoffice/phpspreadsheet` (ler/gerar .xlsx) e `barryvdh/laravel-dompdf` (PDF).
+- **Atualizações de segurança do Symfony** (`http-kernel`, `routing`, `mailer` e dependências, só versões de correção 7.4.x) — o `composer audit` apontava falhas e o CI travaria.
