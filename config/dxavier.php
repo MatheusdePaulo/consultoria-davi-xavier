@@ -31,6 +31,15 @@ return [
         'forbidden_words' => ['nutricionista', 'garantido', 'garantia de resultado', 'emagreça', 'treino'],
     ],
 
+    // Mensagens-modelo do funil ({nome} = primeiro nome do lead). Texto dentro das regras de compliance:
+    // sem prometer resultado, sem "nutricionista", sem prescrição.
+    'automation' => [
+        'welcome_template' => 'Oi, {nome}! Aqui é o Davi, da TEAM DXavier. Vi seu interesse na consultoria e quero entender o seu momento. Qual é o seu principal objetivo hoje?',
+        'fup_template_1' => 'Oi, {nome}! Passando para saber se ficou alguma dúvida sobre o acompanhamento. Posso te ajudar com alguma coisa?',
+        'fup_template_2' => 'Oi, {nome}! Ainda faz sentido a gente conversar sobre o seu acompanhamento? Se quiser, marco um horário rápido para te explicar como funciona.',
+        'fup_template_3' => 'Oi, {nome}! Vou deixar a conversa em aberto por aqui. Quando for um bom momento para você, é só me chamar que seguimos juntos.',
+    ],
+
     'metrics' => [
         // Semanas do mês (dias). "fim" = último dia do mês.
         'week_ranges' => '1-4,5-11,12-18,19-25,26-fim',
