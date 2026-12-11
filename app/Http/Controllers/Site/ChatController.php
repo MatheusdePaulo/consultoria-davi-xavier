@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 class ChatController extends Controller
 {
     /**
-     * Só recebe perguntas que o roteiro fixo do navegador não soube responder (economiza crédito da IA).
+     * Recebe o que a pessoa digita no chat (os botões de dúvida são respondidos pelo roteiro fixo no navegador).
      * Sem IA (sem chave, desligada, erro ou resposta barrada pelo compliance): {"reply": null}
      * e o navegador sugere chamar o Davi no WhatsApp.
      */

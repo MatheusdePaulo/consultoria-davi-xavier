@@ -294,7 +294,7 @@
                     [/(corrig|video|tecnica|execucao|postura)/,
                         ['Sim! Você pode mandar vídeos dos exercícios direto pelo WhatsApp e o Davi faz a correção.']],
                     [/(dieta|cardapio|o que comer|plano alimentar|ficha|planilha|treino|me passa|passa pra mim)/,
-                        ['Eu não monto dieta nem rotina de exercícios por aqui. Isso é individual e quem faz é o Davi, depois de conhecer você.']],
+                        ['Por aqui eu não passo dieta nem treino: isso é individual e o Davi vê com você depois de entender o seu momento.', 'Se você tem alguma preferência ou restrição na alimentação, conte para ele no WhatsApp: ele explica como funciona no acompanhamento.']],
                     [/(aplicativo|\bapp\b|refeic|foto da comida)/,
                         ['O acompanhamento acontece pelo aplicativo: lá você acompanha a sua evolução e pode enviar as suas refeições. O contato direto com o Davi é pelo WhatsApp.']],
                     [/(quanto tempo|duracao|dura\b|duram|meses|12|prazo|contrato)/,
@@ -398,7 +398,9 @@
                 async function answerFaq(text, rule, viaChip) {
                     var tk = run; busy = true; setChips([]);
                     var aiReply = null;
-                    if (AI_ON && !viaChip && !rule) {                // o roteiro responde o que conhece (economiza crédito); a IA só o que fica fora dele
+                    // Texto digitado vai para a IA (entende o contexto: "sou vegano", "tenho 50 anos"...). O roteiro responde
+                    // os botões de dúvida e fica de reserva quando a IA está desligada ou falha.
+                    if (AI_ON && !viaChip) {
                         var t = typing();
                         try {
                             var res = await post(MSG_URL, { message: text, history: history.slice(-8) });
