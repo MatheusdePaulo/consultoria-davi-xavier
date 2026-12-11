@@ -36,3 +36,7 @@ Thumbs.db
 
 # Arquivos de referência do cliente (planilhas com dados reais) — nunca vão para o repositório
 /docs/referencias
+
+# Cópias locais do .env e config do editor (podem ter senhas/caminhos da máquina)
+/.env.bak
+/.ai/mcp
