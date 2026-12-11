@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // Mini Xavier (chat do site). A chave fica só no servidor; sem chave o chat usa o roteiro fixo.
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 20),
+        // Quanto o modelo "pensa" antes de responder (Gemini 3+: minimal | low | medium | high). Vazio = padrão do modelo.
+        // Pensar demais deixa o chat lento e consome o limite de tokens da resposta.
+        'thinking_level' => env('GEMINI_THINKING_LEVEL', 'low'),
+    ],
+
 ];
