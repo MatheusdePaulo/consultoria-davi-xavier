@@ -113,8 +113,8 @@
                     {{-- Bloom atrás da cabeça do mascote (por trás do card, igual ao card 1) --}}
                     <span aria-hidden="true" class="m-bloom absolute -z-10 right-[-30px] -top-[85px] w-[220px] h-[170px]"></span>
 
-                    {{-- Mascote: pés no fundo do card, cabeça vaza para cima --}}
-                    <div class="absolute right-[-24px] bottom-[-2px] h-[312px] z-20 pointer-events-none">
+                    {{-- Mascote: cabeça vaza para cima; a base é cortada na parte de dentro da borda (2px), como a foto do card 1 --}}
+                    <div class="absolute right-[-24px] bottom-[-2px] h-[312px] z-20 pointer-events-none [clip-path:inset(-600px_-600px_2px_-600px)]">
                         <img
                             src="{{ asset('images/mini-xavier.webp') }}"
                             alt="Mini Xavier, o assistente virtual do Davi"
@@ -300,8 +300,8 @@
                                 </div>
                             </div>
 
-                            {{-- Mascote: pés no fundo do card, cabeça vaza para cima --}}
-                            <div class="absolute right-[22px] bottom-[-4px] z-20 h-[337px] flex items-end justify-end pointer-events-none">
+                            {{-- Mascote: cabeça vaza para cima; a base é cortada na parte de dentro da borda, como a foto do card 1 --}}
+                            <div class="absolute right-[22px] bottom-[-4px] z-20 h-[337px] flex items-end justify-end pointer-events-none [clip-path:inset(-600px_-600px_8px_-600px)]">
                                 <img src="{{ asset('images/mini-xavier.webp') }}"
                                      alt="Mini Xavier, o assistente virtual do Davi"
                                      class="h-full w-auto object-contain drop-shadow-2xl">
@@ -461,9 +461,9 @@
                             </div>
                         </div>
 
-                        {{-- Mascote: pés no fundo do card, cabeça vaza para cima --}}
+                        {{-- Mascote: cabeça vaza para cima; a base é cortada na parte de dentro da borda, como a foto do card 1 --}}
                         <div class="entry-mascot relative w-full h-[235px] shrink-0 z-20 flex items-end justify-center pointer-events-none
-                            lg:absolute lg:right-[16px] lg:bottom-[-6px] lg:w-auto lg:h-[355px] lg:justify-end">
+                            lg:absolute lg:right-[16px] lg:bottom-[-6px] lg:w-auto lg:h-[355px] lg:justify-end lg:[clip-path:inset(-600px_-600px_10px_-600px)]">
                             <img
                                 src="{{ asset('images/mini-xavier.webp') }}"
                                 alt="Mini Xavier, o assistente virtual do Davi"
