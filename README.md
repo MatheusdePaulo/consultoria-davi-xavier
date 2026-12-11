@@ -71,20 +71,22 @@ Entregue por fases (detalhes e escolhas em [`docs/DECISOES.md`](docs/DECISOES.md
 
 1. **Base** ✅ — login com limite de tentativas, perfis (dono / assistente), usuários, configurações, textos de compliance, auditoria e CI.
 2. **Leads & métricas** ✅ — funil com histórico, vendas nova/FUP automáticas, registro do dia, visão geral com KPIs, metas, gráficos, importador da planilha antiga e relatório em PDF/XLSX.
-3. Alunos, pagamentos e renovações
-4. Resultados (galeria de antes/depois com termo de autorização)
-5. Marketing e avaliações
-6. Chatbot com IA e conteúdo do site
-7. Segurança, LGPD e deploy na Hostinger
+3. **Alunos, pagamentos e renovações** ✅ — aluno a partir do lead, planos, períodos com parcelas (pagas entram no Fat. Caixa), renovações e atrasos.
+4. **Resultados** ✅ — antes/depois com fotos privadas (sem GPS), termo de autorização para imprimir e anexar, aprovação só com termo assinado.
+5. **Marketing e avaliações** ✅ — calendário de conteúdo, leads por origem, depoimentos com nota e autorização, alerta de palavras proibidas.
+6. **Chatbot com IA e conteúdo do site** ✅ — Mini Xavier com Gemini (roteiro fixo como plano B), lead automático do chat com consentimento, landing puxando WhatsApp, antes/depois e depoimentos aprovados.
+7. **Segurança, LGPD e publicação** ✅ — política de privacidade, termos e pedidos LGPD com prazo, sessões mais seguras, páginas de erro em português e pacote de publicação para a Hostinger.
 
-Para produção: `npm run build` (gera `public/build`) e aponte o domínio para a pasta `public/`.
+Para publicar na Hostinger, siga [`docs/DEPLOY-HOSTINGER.md`](docs/DEPLOY-HOSTINGER.md) (`php artisan app:deploy-package` gera o pacote).
+As fotos de antes/depois e os termos assinados ficam em `storage/app/private/results` (fora do Git): inclua essa pasta no backup.
+O tratamento das fotos usa a extensão **GD** do PHP.
 
 ## Antes de publicar
 
-- Número do WhatsApp do Davi (`$whatsappUrl` na landing e `$whatsappBase` no chat)
-- Links de Política de privacidade, Exclusão de dados e Termos de uso
-- As respostas do chat hoje são um roteiro fixo (FAQ por palavras-chave). Uma IA de verdade deve ser chamada
-  por uma rota do Laravel, com a chave da API no `.env` — nunca no navegador.
+- Número do WhatsApp do Davi em Painel → Configurações (usado na landing e no chat)
+- `GEMINI_API_KEY` no `.env` do servidor (sem ela, o chat responde só com o roteiro fixo)
+- Revisão dos textos de Política de privacidade e Termos de uso por um advogado
+- E-mail e CNPJ em Painel → Configurações (aparecem na política de privacidade)
 
 ## Design system
 

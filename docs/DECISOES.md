@@ -89,3 +89,114 @@ era diferente do que foi descrito. Formato: **decisão** — motivo.
 - **Exportação XLSX com fórmulas** (as somas semanais e o compilado são fórmulas certas, para conferir no Excel). O PDF sai em A4 paisagem.
 - **Bibliotecas novas (aprovadas):** `phpoffice/phpspreadsheet` (ler/gerar .xlsx) e `barryvdh/laravel-dompdf` (PDF).
 - **Atualizações de segurança do Symfony** (`http-kernel`, `routing`, `mailer` e dependências, só versões de correção 7.4.x) — o `composer audit` apontava falhas e o CI travaria.
+
+## Fases 3 a 5 — Alunos, Resultados, Marketing e Avaliações
+
+Pedidas juntas, sem briefing detalhado: o escopo abaixo foi definido a partir do roadmap e do que já existia no painel.
+
+### Layout do painel
+- **Largura fluida no desktop** (antes era limitada a ~1150 px e sobrava muito espaço nas laterais). O limite agora é 2000 px, só para monitores muito largos. Listas e formulários ganham colunas extras em telas largas (`xl`/`2xl`); no celular continua tudo em uma coluna.
+- **Menos informação por tela:** detalhes secundários ficam recolhidos (períodos anteriores do aluno, ver mais do depoimento) e as listas mostram só nome, situação e o alerta que importa.
+- **Landing page e tela de entrada não foram alteradas.**
+
+### Fase 3 — Alunos, pagamentos e renovações
+- **Aluno é um cadastro próprio**, ligado ao lead de origem (opcional). Na ficha do lead com venda aparece "Cadastrar como aluno", que já traz os dados de contato. Um lead vira aluno uma vez só.
+- **Período = contrato.** Cada período guarda plano, início, fim e valor. Renovar é abrir um novo período, que começa no dia seguinte ao fim do anterior. O primeiro é "Primeiro período"; os seguintes, "Renovação" (automático).
+- **Fim do período = início + duração do plano − 1 dia**, sem "estourar" meses curtos (31/01 + 1 mês → 28/02).
+- **Parcelas geradas sozinhas**, mensais, no mesmo dia do 1º vencimento. O centavo que sobra da divisão vai na 1ª parcela, para a soma bater com o total.
+- **Situação da parcela não é gravada:** é calculada (paga / a vencer / em atraso) a partir da data de pagamento e do vencimento.
+- **Parcela paga entra no Fat. Caixa do dia do pagamento**, automaticamente. O campo de caixa do Registro do dia passa a ser só para **outros** recebimentos (o texto de ajuda foi atualizado). Lançar a mesma parcela nos dois lugares conta duas vezes.
+- **Renovação não conta como "Venda" nem entra no Fat. Bruto:** "Vendas" continua sendo o resultado do funil de leads. Se o Davi quiser renovações no bruto, é um ajuste pequeno.
+- **"Desfazer baixa"** existe para clique errado (fica na auditoria).
+- **Planos** (nome, meses, valor e parcelas sugeridos) ficam em Alunos → Planos, só para o dono. Plano não é apagado, só desativado; cada período guarda uma cópia do nome.
+- **Renovações:** aluno **ativo** cujo período atual termina em até N dias (padrão 30, em Configurações → Alunos) ou já terminou sem renovar. Pausado e encerrado não entram.
+- **Assistente** vê os alunos, as datas e o plano, mas não vê valores, parcelas nem a visão "Em atraso", e não abre período nem dá baixa (gate `access-finance`).
+- **Exclusão do aluno é definitiva** (LGPD) e só o dono faz. Parcelas em aberto somem; **as pagas ficam no caixa, sem o vínculo**, para o faturamento passado não mudar.
+- **Sem dados de saúde** (peso, medidas, doenças) no cadastro do aluno.
+- **Novas mensagens-modelo** em Automação: renovação, lembrete de parcela e pedido de avaliação (botão WhatsApp na ficha do aluno).
+
+### Fase 4 — Resultados (antes/depois)
+- **Fotos no disco privado** (`storage/app/private/results`), nunca em `public/`. Só abrem pelo painel, para quem está logado, com `no-store`.
+- **Ao salvar, cada foto é regravada em JPEG** (no máximo 1600 px no lado maior, girada conforme a câmera). Isso **apaga o EXIF**: localização GPS, modelo do celular e data. Precisa da extensão **GD** do PHP (já vem na Hostinger).
+- **Fluxo:** rascunho → imprimir o termo → anexar o termo assinado (foto ou PDF) → o dono aprova. **Sem termo assinado não aprova.**
+- **Texto do termo** fica em Configurações (`{nome}` vira o nome do aluno). É um modelo: **precisa ser revisado por um advogado** antes de usar.
+- **Revogação:** "Aluno revogou" muda na hora para "Arquivado" (sai do site). O termo antigo fica guardado como prova do período em que valia; para voltar a usar, precisa de um termo novo.
+- **Assistente** prepara (cadastra, anexa termo, arquiva); **só o dono aprova e exclui**.
+- **Excluir apaga as fotos e o termo do disco** (LGPD).
+- **A landing mostra os aprovados** desde a Fase 6 (ver abaixo).
+
+### Fase 5 — Marketing e Avaliações
+- **"Avaliações" = depoimentos/notas dos alunos** (o ícone do menu era uma estrela). Avaliação física (medidas) não foi feita: seria dado de saúde e precisa de um cuidado próprio de LGPD.
+- **Marketing = calendário de conteúdo do mês** (tema, canal, data, situação, legenda, link). No desktop é um calendário; no celular, uma lista por dia. Ao lado: contagem por situação e **leads do mês por origem**, para ver o que o conteúdo está trazendo.
+- **Alerta de compliance:** tema/legenda dos posts, legendas do antes/depois e depoimentos são conferidos com as "palavras que geram alerta" das Configurações. Ignora acento e maiúsculas e pega variações no fim da palavra ("treino" → "treinos"), mas não pedaços de outras palavras. **Só avisa, não bloqueia.**
+- **Depoimento só vai para o site aprovado E autorizado.** Aprovar exige a autorização marcada; tirar a autorização volta para "Pendente". Só o dono aprova e exclui.
+- **Nota média** desconsidera as avaliações ocultas.
+
+## Fase 6 — Chatbot com IA e conteúdo do site
+
+### Mini Xavier (chat)
+- **IA: Gemini** (como no briefing), pela API `generateContent`. Modelo padrão `gemini-3.5-flash`, trocável em `GEMINI_MODEL` (o Google renomeia os modelos com frequência: confira a lista em ai.google.dev antes de publicar). **A chave fica só no `.env` do servidor** (`GEMINI_API_KEY`); o navegador fala com `/chat/mensagem`.
+- **O roteiro continua no navegador:** consentimento, triagem (nome → objetivo → atendimento → rotina → WhatsApp) e os botões de dúvidas usam as respostas fixas (rápidas e revisadas). **A IA responde as perguntas escritas.**
+- **Plano B sempre:** sem chave, IA desligada no painel, erro/limite da API ou resposta com palavra de alerta → o chat usa a resposta fixa. O site nunca fica sem responder.
+- **Regras da IA no servidor** (não editáveis pelo painel, para não serem apagadas sem querer): diz que é IA, sem preço, sem promessa de resultado, sem dieta/rotina de exercícios, saúde → Davi e médico, não pede dados pessoais, ignora pedidos para mudar as regras. O painel edita só **o que a IA sabe** sobre a consultoria.
+- **Conversas não são guardadas** (nem no banco, nem no log). Só os números de erro da API vão para o log.
+- **Limite por IP:** 12 mensagens/minuto e 150/dia (custo da API e abuso); 5 leads/hora. O formulário do lead tem um campo isca contra robôs.
+- **Lead automático:** com consentimento, ao fim da triagem o chat pede o WhatsApp (dá para pular) e cria o lead com origem "Chatbot", etapa "Novo", as respostas nas observações e o registro do consentimento (data, IP, versão `chat-v1`). Telefone que já existe no funil não duplica: vira uma anotação "Voltou pelo chat do site".
+- **O chat de dúvidas da landing (`/chat/duvidas`) não pede dados**, como antes.
+- **Painel → Chatbot** (só o dono): liga/desliga a IA, edita o que ela sabe, mostra se a chave está configurada e tem um campo para testar uma pergunta.
+
+### Conteúdo do site
+- **O visual da landing não mudou.** Mudou só de onde vêm os dados:
+  - **WhatsApp** de todos os botões da landing e do chat = Configurações → WhatsApp (antes era `#` / número de exemplo).
+  - **Resultados:** os antes/depois **aprovados e com termo assinado** entram primeiro no carrossel (antes | depois lado a lado, com o tempo de acompanhamento), seguidos das fotos fixas que já estavam no site.
+  - **Depoimentos:** havendo depoimentos **aprovados e autorizados**, eles substituem os cartões de exemplo ("aguardando autorização"), no mesmo cartão de conversa, com nome e nota.
+- **Fotos na landing** saem por `/site/resultados/{id}/antes|depois`, que só responde para antes/depois aprovado e autorizado. Cache de 5 minutos, para uma revogação sair do ar rápido.
+- **Os textos da landing (títulos, "sobre", serviços) não ficaram editáveis pelo painel:** cada seção é um "palco" de 1920 px com posições fixas do Figma, e um texto maior quebraria o layout. Se o Davi quiser trocar algum texto, é uma alteração pontual no código.
+- **Painel → Conteúdo do site** (só o dono): mostra o que está no ar e permite esconder do site os antes/depois e/ou os depoimentos sem desaprovar nada.
+- **A tela de entrada (`/`) não foi alterada.**
+
+## Fase 7 — Segurança, LGPD e publicação
+
+### Login
+- **Sem 2FA, a pedido:** o Davi entra com e-mail e senha. "Manter conectado neste aparelho" já vem marcado e vale **90 dias** (`AUTH_REMEMBER_MINUTES`).
+- **Trocar a senha derruba os outros aparelhos** (middleware `auth.session`), inclusive os "manter conectado". Quem troca a própria senha continua conectado no aparelho atual. Usuário desativado sai na próxima página que abrir (já era assim).
+- **Sem "esqueci minha senha" por e-mail, a pedido:** o dono redefine a senha pelo painel (Usuários). O primeiro acesso é criado pelo comando `admin:create-user`.
+
+### LGPD
+- **Páginas públicas** no visual do site: `/privacidade`, `/termos-de-uso` e `/exclusao-de-dados`. Os textos são um **modelo para revisão de um advogado**. Usam o nome, CNPJ e e-mail de Configurações, e a data da versão fica em `config/dxavier.php` (`privacy.policy_updated_at`).
+- **Links ligados:** no rodapé da landing (Informações) e no chat, trocando só o endereço, sem mudar o visual. **A tela de entrada (`/`) continua com o link `#`**, porque ela não pode ser alterada sem autorização.
+- **Pedidos do titular** (excluir, acessar, corrigir): o formulário exige WhatsApp ou e-mail e uma confirmação, tem campo isca e limite de 5 envios por hora por IP. Cada pedido gera um protocolo e um prazo de **15 dias** (art. 19), configurável em `privacy.response_days`.
+- **Painel → Pedidos LGPD** (só o dono; o menu mostra quantos estão em aberto):
+  - lista os pedidos por prazo, marcando os atrasados;
+  - mostra os leads e alunos com o mesmo WhatsApp ou e-mail;
+  - registra o que foi feito ("Atendido" ou "Recusado", com o motivo).
+- **A exclusão em si é feita nas telas de sempre** (botão Excluir do lead ou aluno), depois de confirmar a identidade. Não há botão de "apagar tudo" automático, para evitar apagar a pessoa errada por um formulário público.
+- **Os pedidos ficam guardados** mesmo depois da exclusão, como prova de que o pedido foi atendido.
+- **Sem exclusão automática por tempo:** a política diz "pelo tempo necessário" e o prazo fiscal para pagamentos. Se o advogado definir um prazo para leads que não viraram alunos, ele pode virar uma rotina agendada.
+
+### Produção
+- Em produção, os links são sempre `https` e **comandos que apagam o banco são bloqueados** (`migrate:fresh`, `db:wipe`, ...).
+- **Páginas de erro** (403, 404, 419, 429, 500, 503) em português, com CSS embutido, para aparecerem mesmo se o build ou o banco falharem.
+- `robots.txt` não indexa `/painel` nem as rotas do chat. O painel já mandava `noindex` e `no-store`.
+
+### Publicação (Hostinger compartilhada)
+- O plano mais barato pode não ter SSH nem Node. Por isso:
+  - `php artisan app:deploy-package` gera, no computador, um `.zip` com `laravel/` (fora da pasta pública, já com o `vendor/` de produção) e `public_html/` (com o `index.php` apontando para `../laravel` e um `.htaccess` que força https);
+  - `php artisan app:after-deploy` roda no servidor (por SSH ou por um Cron Job temporário): migrations, cache de produção e uma checagem que grava o resultado em `storage/logs/after-deploy.log`.
+- **Sem symlink:** o `index.php` usa `usePublicPath(__DIR__)`, então não depende de `public_html → public`, que a Hostinger pode bloquear.
+- **O zip nunca leva** `.env`, banco, testes, `node_modules`, nem as fotos e termos de `storage/app/private`. Atualizar o site não apaga nada disso.
+- **Fila síncrona** (`QUEUE_CONNECTION=sync`): o sistema não usa jobs em segundo plano, então não precisa de um Cron fixo.
+- Passo a passo em [`DEPLOY-HOSTINGER.md`](DEPLOY-HOSTINGER.md).
+
+## Textos e SEO (pós-Fase 7)
+
+- **Textos da entrada e da landing revisados** com foco em compliance: sem "graduando em Nutrição" (formação a confirmar), sem "correção dos exercícios", "envio de refeições", "consultas" ou "avaliação das medidas" nos textos novos, até o Davi confirmar o escopo autorizado e os registros profissionais (CREF/CRN).
+- **Os textos novos respeitam o tamanho dos layouts fixos:** foram medidos no navegador (1920, 768 e 390 px). Quando a frase aprovada passava do espaço (cards de Serviços, rodapé, texto dos 12 meses), ela foi encurtada para manter as alturas e os espaçamentos originais.
+- **CTA principal do hero → `/chat`** (antes `/chat/duvidas`): o "Comece sua jornada" leva para a conversa que faz a triagem.
+- **SEO centralizado:** `App\Domain\Site\Seo` + `layouts/app` (title, description, robots, canonical, Open Graph e Twitter). Cada página define as seções `title`, `meta_description`, `robots` e `canonical`. As URLs canônicas usam `APP_URL` (o domínio oficial em produção), não o host da requisição.
+- **Metadados da landing na versão conservadora** ("Acompanhamento Individual", sem "esportivo") até confirmar o escopo profissional.
+- **JSON-LD** (Organization, Person, WebSite, WebPage) só com dados confirmados: sem endereço, sem estrelas/avaliações e sem cargo profissional.
+- **`/chat` com `noindex, follow`**; o painel já mandava `X-Robots-Tag: noindex`. O `robots.txt` não bloqueia mais `/painel`, para o Google conseguir ler o `noindex`; quem protege o painel é o login.
+- **`/sitemap.xml`:** `/`, `/site` e as páginas legais.
+- **Um único `<h1>` por página:** na entrada, ele fica visível só para leitores de tela; no hero do celular, o título é um `role="heading"`, com o visual igual.
+- **Sem FAQ, sem aviso extra nos Resultados e sem aviso institucional no rodapé:** cada um precisaria de um elemento visual novo e fica para aprovação.
