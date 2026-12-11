@@ -12,7 +12,7 @@ use RuntimeException;
 /**
  * Guarda a foto no disco privado já tratada:
  *   - gira conforme a orientação da câmera;
- *   - reduz para no máximo 1600 px no lado maior;
+ *   - reduz para no máximo 1600 px no lado maior (2400 px nos antes/depois, que ainda recebem zoom na montagem);
  *   - regrava em JPEG, o que APAGA o EXIF (localização GPS, modelo do celular, data).
  *
  * Para a landing existe ainda uma cópia leve (no máximo 900 px, ~100 KB), criada no primeiro acesso:
@@ -21,6 +21,9 @@ use RuntimeException;
 class PrivatePhoto
 {
     private const MAX_SIDE = 1600;
+
+    /** Antes/depois: mais resolução para aproximar uma foto tirada de longe sem pixelizar. */
+    public const RESULT_MAX_SIDE = 2400;
 
     private const QUALITY = 85;
 
@@ -64,8 +67,9 @@ class PrivatePhoto
 
     /**
      * @param  string  $folder  pasta no disco privado ("results" para antes/depois, "reviews" para as fotos dos depoimentos)
+     * @param  int  $maxSide  lado maior, em pixels
      */
-    public function store(UploadedFile $file, string $folder = 'results'): string
+    public function store(UploadedFile $file, string $folder = 'results', int $maxSide = self::MAX_SIDE): string
     {
         if (! function_exists('imagecreatefromstring')) {
             throw new RuntimeException('A extensão GD do PHP é necessária para tratar as fotos.');
@@ -77,7 +81,7 @@ class PrivatePhoto
             throw new RuntimeException('Não foi possível ler a imagem.');
         }
 
-        $image = $this->resize($this->orient($image, $file), self::MAX_SIDE);
+        $image = $this->resize($this->orient($image, $file), $maxSide);
 
         ob_start();
         imagejpeg($image, null, self::QUALITY);

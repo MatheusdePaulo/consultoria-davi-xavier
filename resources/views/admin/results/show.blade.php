@@ -32,14 +32,51 @@
 
     <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
         <section class="adm-card !p-3 sm:!p-4">
-            <div @class(['grid gap-3', 'grid-cols-2' => ! $result->isSinglePhoto(), 'mx-auto max-w-xl' => $result->isSinglePhoto()])>
-                @foreach ($result->isSinglePhoto() ? ['antes' => 'Antes e depois'] : ['antes' => 'Antes', 'depois' => 'Depois'] as $file => $label)
-                    <figure>
-                        <img src="{{ route('admin.results.file', [$result, $file]) }}" alt="{{ $label }} — {{ $result->display_name }}" @class(['w-full rounded-xl bg-black', 'aspect-[3/4] object-cover' => ! $result->isSinglePhoto(), 'object-contain' => $result->isSinglePhoto()])>
-                        <figcaption class="mt-1.5 text-center text-xs font-semibold uppercase tracking-wider text-davi-silver">{{ $label }}</figcaption>
-                    </figure>
-                @endforeach
-            </div>
+            @if (session('framing_warnings'))
+                <ul class="mb-3 list-disc space-y-1 rounded-xl border border-amber-500/30 bg-amber-500/10 py-3 pl-8 pr-4 text-sm text-amber-200">
+                    @foreach (session('framing_warnings') as $warning)
+                        <li>{{ $warning }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($result->composite_path)
+                <figure>
+                    <img src="{{ route('admin.results.file', [$result, 'montagem']) }}" alt="Antes e depois padronizado — {{ $result->display_name }}" width="1095" height="795" class="aspect-[1095/795] w-full rounded-xl bg-black">
+                    <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-davi-silver">
+                        <span>
+                            Montagem padronizada · 1095×795
+                            @unless ($result->composition['reviewed'] ?? false)
+                                · <span class="font-semibold text-amber-300">enquadramento pelo centro, ainda não conferido</span>
+                            @endunless
+                        </span>
+                        @can('update', $result)
+                            <a href="{{ route('admin.results.framing.edit', $result) }}" class="adm-btn-ghost !h-9">Ajustar enquadramento</a>
+                        @endcan
+                    </figcaption>
+                </figure>
+            @endif
+
+            <details @if (! $result->composite_path) open @endif class="mt-3">
+                <summary class="cursor-pointer px-1 text-sm font-semibold text-davi-silver hover:text-white">Fotos originais</summary>
+                <div @class(['mt-3 grid gap-3', 'grid-cols-2' => ! $result->isSinglePhoto() || $result->hasSecondRow(), 'mx-auto max-w-xl' => $result->isSinglePhoto() && ! $result->hasSecondRow()])>
+                    @foreach (array_unique([
+                        'antes' => $result->before_path, 'depois' => $result->after_path,
+                        'antes-2' => $result->second_before_path, 'depois-2' => $result->second_after_path,
+                    ]) as $file => $path)
+                        @continue($path === null)
+                        <figure>
+                            <img src="{{ route('admin.results.file', [$result, $file]) }}" alt="Foto original — {{ $result->display_name }}" loading="lazy" class="w-full rounded-xl bg-black object-contain">
+                            <figcaption class="mt-1.5 text-center text-xs font-semibold uppercase tracking-wider text-davi-silver">{{ str_replace('-2', ' (2º ângulo)', $file) }}</figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+                @unless ($result->composite_path)
+                    @can('update', $result)
+                        <a href="{{ route('admin.results.framing.edit', $result) }}" class="adm-btn mt-3">Padronizar fotos (1095×795)</a>
+                    @endcan
+                @endunless
+            </details>
             @if ($result->period_label || $result->caption)
                 <div class="mt-4 px-1">
                     @if ($result->period_label) <p class="text-sm font-semibold text-white">{{ $result->period_label }}</p> @endif

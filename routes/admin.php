@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Metrics\MetricsImportController;
 use App\Http\Controllers\Admin\Privacy\DataRequestController;
 use App\Http\Controllers\Admin\Results\ResultAuthorizationController;
 use App\Http\Controllers\Admin\Results\ResultController;
+use App\Http\Controllers\Admin\Results\ResultFramingController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\Site\ChatbotController;
 use App\Http\Controllers\Admin\Site\SiteContentController;
@@ -70,8 +71,10 @@ Route::prefix('painel')->name('admin.')->group(function () {
         // Resultados (antes/depois)
         Route::resource('resultados', ResultController::class)->parameters(['resultados' => 'result'])->names('results');
         Route::get('resultados/{result}/arquivo/{file}', [ResultController::class, 'file'])
-            ->whereIn('file', ['antes', 'depois', 'termo'])
+            ->whereIn('file', ['antes', 'depois', 'antes-2', 'depois-2', 'montagem', 'termo'])
             ->name('results.file');
+        Route::get('resultados/{result}/enquadramento', [ResultFramingController::class, 'edit'])->name('results.framing.edit');
+        Route::put('resultados/{result}/enquadramento', [ResultFramingController::class, 'update'])->name('results.framing.update');
         Route::get('resultados/{result}/termo', [ResultController::class, 'term'])->name('results.term');
         Route::post('resultados/{result}/autorizacao', [ResultAuthorizationController::class, 'store'])->name('results.authorization.store');
         Route::delete('resultados/{result}/autorizacao', [ResultAuthorizationController::class, 'destroy'])->name('results.authorization.destroy');

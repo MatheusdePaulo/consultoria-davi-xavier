@@ -8,6 +8,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/admin.css',
                 'resources/js/app.js',
+                'resources/js/admin/result-framing.js',
             ],
             refresh: true,
         }),

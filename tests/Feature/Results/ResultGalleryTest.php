@@ -37,7 +37,7 @@ class ResultGalleryTest extends TestCase
         ]);
 
         $result = Result::query()->firstOrFail();
-        $response->assertRedirect(route('admin.results.show', $result));
+        $response->assertRedirect(route('admin.results.framing.edit', $result));   // confere o enquadramento automático
         $this->assertSame(ResultStatus::Draft, $result->status);
         $this->assertSame(AuthorizationStatus::Pending, $result->authorization);
 
@@ -46,7 +46,7 @@ class ResultGalleryTest extends TestCase
         $this->assertStringEndsWith('.jpg', $result->after_path);
 
         [$width, $height] = getimagesizefromstring(Storage::disk(Result::DISK)->get($result->before_path));
-        $this->assertSame([1200, 1600], [$width, $height]);   // lado maior limitado a 1600 px
+        $this->assertSame([1800, 2400], [$width, $height]);   // lado maior limitado a 2400 px (sobra para o zoom da montagem)
         $this->assertStringNotContainsString('Exif', Storage::disk(Result::DISK)->get($result->before_path));
         $this->assertSame(IMAGETYPE_JPEG, getimagesizefromstring(Storage::disk(Result::DISK)->get($result->after_path))[2]);   // PNG regravado em JPEG
     }

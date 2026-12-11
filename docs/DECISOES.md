@@ -117,13 +117,24 @@ Pedidas juntas, sem briefing detalhado: o escopo abaixo foi definido a partir do
 
 ### Fase 4 — Resultados (antes/depois)
 - **Fotos no disco privado** (`storage/app/private/results`), nunca em `public/`. Só abrem pelo painel, para quem está logado, com `no-store`.
-- **Ao salvar, cada foto é regravada em JPEG** (no máximo 1600 px no lado maior, girada conforme a câmera). Isso **apaga o EXIF**: localização GPS, modelo do celular e data. Precisa da extensão **GD** do PHP (já vem na Hostinger).
+- **Ao salvar, cada foto é regravada em JPEG** (no máximo 2400 px no lado maior — 1600 px nas fotos de depoimento —, girada conforme a câmera). Isso **apaga o EXIF**: localização GPS, modelo do celular e data. Precisa da extensão **GD** do PHP (já vem na Hostinger).
 - **Fluxo:** rascunho → imprimir o termo → anexar o termo assinado (foto ou PDF) → o dono aprova. **Sem termo assinado não aprova.**
 - **Texto do termo** fica em Configurações (`{nome}` vira o nome do aluno). É um modelo: **precisa ser revisado por um advogado** antes de usar.
 - **Revogação:** "Aluno revogou" muda na hora para "Arquivado" (sai do site). O termo antigo fica guardado como prova do período em que valia; para voltar a usar, precisa de um termo novo.
 - **Assistente** prepara (cadastra, anexa termo, arquiva); **só o dono aprova e exclui**.
 - **Excluir apaga as fotos e o termo do disco** (LGPD).
 - **A landing mostra os aprovados** desde a Fase 6 (ver abaixo).
+
+#### Padronização das fotos (antes/depois em 1095×795) — 11/12/2026
+- **Saída:** uma imagem de **exatamente 1095×795** (a mesma proporção do card de resultados da landing), em **WebP** (JPEG se o servidor não tiver WebP no GD), sem bordas, margens, divisórias, textos ou marcas. "ANTES/DEPOIS" continuam sendo etiquetas do card, fora do arquivo.
+- **Formatos aceitos no cadastro:** 2 fotos separadas (antes | depois); **1 imagem com as 2 juntas** (só "Antes" preenchido, opção "2 fotos"); 4 fotos separadas (botão "+ Outro ângulo" = grade 2×2, antes à esquerda); **1 imagem com as 4 juntas** (opção "4 fotos em grade", o formato das fotos antigas do site). O sistema acha sozinho onde as fotos se dividem (faixa lisa ou emenda, com preferência pelo meio) e tira bordas lisas brancas/pretas (até 25% de cada lado).
+- **Integridade:** só **recorte, zoom igual nos dois eixos, deslocamento, composição e conversão de formato**. Nada de IA generativa, filtro, suavização ou deformação. O servidor confere de novo cada enquadramento: a janela nunca sai da foto (sem área vazia), a altura vem sempre da proporção do quadro (não estica) e o zoom vai no máximo a 4×.
+- **Detecção do corpo:** **MediaPipe Pose (`@mediapipe/tasks-vision` 1.3.0), rodando no navegador do painel.** A foto **não sai do computador**; da internet vêm só o programa (WASM, jsDelivr) e o modelo (~9 MB, Google), que ficam no cache do navegador. Sem internet ou sem detecção, fica o enquadramento pelo centro e o ajuste manual.
+- **Zoom igual:** pela **distância vertical entre pontos do corpo que aparecem nas duas fotos** (cabeça, ombros, quadril, joelhos, tornozelos). **Nunca pela largura do corpo**, que é justamente o que muda com o resultado. Depois, as duas fotos são deslocadas para esses pontos ficarem na mesma altura; se a foto não tem espaço para isso, alinha o máximo possível e avisa.
+- **Fluxo:** salvar o cadastro → o servidor monta pelo centro na hora → abre a tela **Enquadramento**, que já aplica o automático → o Davi confere (prévia com linhas-guia) e clica em **Salvar enquadramento**. Ajuste manual por foto: zoom, setas, arrastar, roda do mouse, "Restaurar esta foto", "Trocar antes ⇄ depois" e "Trocar as linhas". Avisos: foto ampliada mais de 1,35× (pode perder nitidez) e parte do corpo fora do quadro.
+- **Arquivos:** as originais continuam intactas no disco privado (agora até **2400 px**, para sobrar resolução para o zoom). A montagem é um arquivo à parte (`results/composite/`), refeita a cada enquadramento salvo (a anterior é apagada) e apagada junto com o resultado. Dá para reenquadrar quando quiser.
+- **Site:** com montagem, a landing usa ela (`/site/resultados/{id}/montagem`, mesma regra: só aprovado e com termo). Os resultados antigos, sem montagem, continuam como estavam até alguém abrir o enquadramento deles.
+- **Sem fila (queue):** montar leva menos de 1 segundo no GD; a parte pesada (detecção) roda no navegador.
 
 ### Fase 5 — Marketing e Avaliações
 - **"Avaliações" = depoimentos/notas dos alunos** (o ícone do menu era uma estrela). Avaliação física (medidas) não foi feita: seria dado de saúde e precisa de um cuidado próprio de LGPD.

@@ -165,12 +165,16 @@
                         @foreach ($student->results as $result)
                             <li>
                                 <a href="{{ route('admin.results.show', $result) }}" class="block overflow-hidden rounded-xl bg-black transition hover:opacity-90" title="Abrir o antes/depois">
+                                    @if ($result->composite_path)
+                                        <img src="{{ route('admin.results.file', [$result, 'montagem']) }}" alt="Antes e depois — {{ $result->display_name }}" loading="lazy" class="aspect-[1095/795] w-full bg-black object-cover">
+                                    @else
                                     <div @class(['grid gap-px', 'grid-cols-2' => ! $result->isSinglePhoto()])>
                                         @foreach ($result->isSinglePhoto() ? ['antes'] : ['antes', 'depois'] as $file)
                                             <img src="{{ route('admin.results.file', [$result, $file]) }}" alt="{{ $file === 'antes' ? 'Antes' : 'Depois' }} — {{ $result->display_name }}" loading="lazy"
                                                  @class(['w-full bg-black', 'aspect-[3/2] object-cover' => $result->isSinglePhoto(), 'aspect-[3/4] object-cover' => ! $result->isSinglePhoto()])>
                                         @endforeach
                                     </div>
+                                    @endif
                                 </a>
                                 <p class="mt-2 text-sm font-semibold text-white">{{ $result->display_name }}@if ($result->period_label) <span class="font-normal text-davi-silver">· {{ $result->period_label }}</span>@endif</p>
 

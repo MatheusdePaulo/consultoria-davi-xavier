@@ -23,6 +23,9 @@
         @forelse ($results as $result)
             <li>
                 <a href="{{ route('admin.results.show', $result) }}" class="adm-card group flex h-full flex-col !p-0 overflow-hidden transition-colors hover:border-white/25">
+                    @if ($result->composite_path)
+                        <img src="{{ route('admin.results.file', [$result, 'montagem']) }}" alt="Antes e depois — {{ $result->display_name }}" loading="lazy" class="aspect-[1095/795] w-full bg-black object-cover">
+                    @else
                     <div @class(['grid gap-px bg-white/10', 'grid-cols-2' => ! $result->isSinglePhoto()])>
                         @foreach ($result->isSinglePhoto() ? ['antes' => 'Antes e depois'] : ['antes' => 'Antes', 'depois' => 'Depois'] as $file => $label)
                             <div @class(['relative bg-black', 'aspect-[3/4]' => ! $result->isSinglePhoto(), 'aspect-[3/2]' => $result->isSinglePhoto()])>
@@ -31,6 +34,7 @@
                             </div>
                         @endforeach
                     </div>
+                    @endif
                     <div class="flex flex-1 flex-col gap-2 p-3">
                         <p class="truncate font-semibold text-white">{{ $result->display_name }} @if ($result->period_label)<span class="font-normal text-davi-silver">· {{ $result->period_label }}</span>@endif</p>
                         <div class="mt-auto flex flex-wrap gap-1.5">

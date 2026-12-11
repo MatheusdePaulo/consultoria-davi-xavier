@@ -21,13 +21,19 @@ use Illuminate\Support\Facades\Storage;
  */
 #[UseFactory(ResultFactory::class)]
 #[UsePolicy(ResultPolicy::class)]
-#[Fillable(['student_id', 'display_name', 'period_label', 'caption', 'before_path', 'after_path', 'created_by'])]
+#[Fillable(['student_id', 'display_name', 'period_label', 'caption', 'before_path', 'after_path', 'second_before_path', 'second_after_path', 'created_by'])]
 class Result extends Model
 {
     /** @use HasFactory<ResultFactory> */
     use HasFactory;
 
     public const DISK = 'local';
+
+    /**
+     * Posições das fotos: 1ª linha (antes | depois) e, opcional, a 2ª linha (outro ângulo).
+     * Cada uma vira a coluna "{posição}_path".
+     */
+    public const SLOTS = ['before', 'after', 'second_before', 'second_after'];
 
     protected $attributes = [
         'status' => 'draft',
@@ -38,12 +44,12 @@ class Result extends Model
     {
         // Ao excluir, as fotos (e as cópias leves do site) e o termo saem do disco junto (LGPD).
         static::deleted(function (Result $result): void {
-            $photos = array_filter([$result->before_path, $result->after_path]);
+            $photos = array_values(array_unique($result->photoPaths()));
 
             Storage::disk(self::DISK)->delete([
                 ...$photos,
                 ...array_map(PrivatePhoto::siteVariantPath(...), $photos),
-                ...array_filter([$result->authorization_path]),
+                ...array_filter([$result->composite_path, $result->authorization_path]),
             ]);
         });
     }
@@ -58,6 +64,7 @@ class Result extends Model
             'authorization' => AuthorizationStatus::class,
             'authorized_at' => 'datetime',
             'revoked_at' => 'datetime',
+            'composition' => 'array',
         ];
     }
 
@@ -75,6 +82,33 @@ class Result extends Model
     public function isSinglePhoto(): bool
     {
         return $this->before_path === $this->after_path;
+    }
+
+    /**
+     * Tem a 2ª linha de fotos (outro ângulo): a montagem vira uma grade 2×2.
+     */
+    public function hasSecondRow(): bool
+    {
+        return $this->second_before_path !== null;
+    }
+
+    /**
+     * Fotos originais que existem, por posição (a mesma imagem pode aparecer em "antes" e "depois"
+     * quando veio com as duas fotos juntas).
+     *
+     * @return array<string, string>
+     */
+    public function photoPaths(): array
+    {
+        $paths = [];
+
+        foreach (self::SLOTS as $slot) {
+            if ($this->{$slot.'_path'} !== null) {
+                $paths[$slot] = $this->{$slot.'_path'};
+            }
+        }
+
+        return $paths;
     }
 
     public function isOnSite(): bool

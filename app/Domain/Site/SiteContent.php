@@ -44,7 +44,8 @@ class SiteContent
     }
 
     /**
-     * No formato da lista da seção Resultados (layout x2 = antes | depois).
+     * No formato da lista da seção Resultados. Com a imagem padronizada (1095×795, a mesma proporção do card),
+     * vai uma imagem só ("unica"); sem ela, o formato antigo (x2 = antes | depois).
      *
      * @return list<array{label: string, layout: string, images: list<string>, tempo: ?string}>
      */
@@ -64,10 +65,12 @@ class SiteContent
             ->get()
             ->map(fn (Result $result): array => [
                 'label' => $result->display_name,
-                'layout' => $result->isSinglePhoto() ? 'unica' : 'x2',
-                'images' => $result->isSinglePhoto()
-                    ? [route('site.results.photo', [$result, 'antes'])]
-                    : [route('site.results.photo', [$result, 'antes']), route('site.results.photo', [$result, 'depois'])],
+                'layout' => $result->composite_path !== null || $result->isSinglePhoto() ? 'unica' : 'x2',
+                'images' => match (true) {
+                    $result->composite_path !== null => [route('site.results.photo', [$result, 'montagem'])],
+                    $result->isSinglePhoto() => [route('site.results.photo', [$result, 'antes'])],
+                    default => [route('site.results.photo', [$result, 'antes']), route('site.results.photo', [$result, 'depois'])],
+                },
                 'tempo' => $result->period_label,
             ])
             ->all();

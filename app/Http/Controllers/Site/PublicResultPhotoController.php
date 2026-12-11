@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Foto de antes/depois na landing: só se estiver APROVADA e com autorização assinada.
- * Serve a cópia leve (PrivatePhoto::siteVersion), não a original. Cache curto, para uma revogação sair do ar rápido.
+ * "montagem" é a imagem padronizada de 1095×795 (já leve); antes/depois servem a cópia leve (PrivatePhoto::siteVersion),
+ * nunca a original. Cache curto, para uma revogação sair do ar rápido.
  */
 class PublicResultPhotoController extends Controller
 {
@@ -19,9 +20,16 @@ class PublicResultPhotoController extends Controller
     {
         abort_unless($result->status === ResultStatus::Approved && $result->isAuthorized(), 404);
 
-        $path = $side === 'antes' ? $result->before_path : $result->after_path;
-        abort_unless(Storage::disk(Result::DISK)->exists($path), 404);
+        $path = match ($side) {
+            'montagem' => $result->composite_path,
+            'antes' => $result->before_path,
+            default => $result->after_path,
+        };
+        abort_unless($path !== null && Storage::disk(Result::DISK)->exists($path), 404);
 
-        return Storage::disk(Result::DISK)->response($photos->siteVersion($path), headers: ['Cache-Control' => 'public, max-age=300']);
+        return Storage::disk(Result::DISK)->response(
+            $side === 'montagem' ? $path : $photos->siteVersion($path),
+            headers: ['Cache-Control' => 'public, max-age=300'],
+        );
     }
 }

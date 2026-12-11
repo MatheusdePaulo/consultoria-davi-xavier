@@ -9,6 +9,7 @@ use App\Domain\Core\Support\ComplianceWords;
 use App\Domain\Results\Enums\ResultStatus;
 use App\Domain\Results\Models\Result;
 use App\Domain\Results\Support\PrivatePhoto;
+use App\Domain\Results\Support\ResultComposer;
 use App\Domain\Students\Models\Student;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Results\ResultRequest;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 /**
  * Galeria de antes/depois. As imagens só abrem por aqui (disco privado, sem cache).
@@ -56,18 +58,24 @@ class ResultController extends Controller
         ]);
     }
 
-    public function store(ResultRequest $request, PrivatePhoto $photos, AuditLogger $audit): RedirectResponse
+    public function store(ResultRequest $request, PrivatePhoto $photos, ResultComposer $composer, AuditLogger $audit): RedirectResponse
     {
-        $result = Result::create([
+        $result = new Result([
             ...$request->safe()->only(['student_id', 'display_name', 'period_label', 'caption']),
-            'before_path' => $photos->store($request->file('before_photo')),
-            'after_path' => $photos->store($request->file('after_photo')),
             'created_by' => $request->user()->id,
         ]);
 
+        // Sem a foto "depois", a de "antes" traz as duas juntas: as duas posições apontam para o mesmo arquivo.
+        $result->before_path = $this->storePhoto($request, 'before_photo', $photos);
+        $result->after_path = $this->storePhoto($request, 'after_photo', $photos) ?? $result->before_path;
+        $result->second_before_path = $this->storePhoto($request, 'second_before_photo', $photos);
+        $result->second_after_path = $this->storePhoto($request, 'second_after_photo', $photos) ?? $result->second_before_path;
+        $this->applyCombinedLayout($request, $result);
+        $result->save();
+
         $audit->record(AuditEvent::ResultCreated, $result, ['student_id' => $result->student_id]);
 
-        return redirect()->route('admin.results.show', $result)->with('status', 'Antes/depois salvo como rascunho. Falta a autorização assinada.');
+        return $this->toFraming($result, $composer, 'Antes/depois salvo como rascunho. Confira o enquadramento e salve.');
     }
 
     public function show(Result $result, ComplianceWords $compliance, Settings $settings): View
@@ -88,25 +96,42 @@ class ResultController extends Controller
         return view('admin.results.form', ['result' => $result, 'students' => $this->students()]);
     }
 
-    public function update(ResultRequest $request, Result $result, PrivatePhoto $photos, AuditLogger $audit): RedirectResponse
+    public function update(ResultRequest $request, Result $result, PrivatePhoto $photos, ResultComposer $composer, AuditLogger $audit): RedirectResponse
     {
         $result->fill($request->safe()->only(['student_id', 'display_name', 'period_label', 'caption']));
-        $replaced = [];
+        $previous = array_values($result->photoPaths());
 
-        foreach (['before', 'after'] as $side) {
-            if ($request->hasFile("{$side}_photo")) {
-                $replaced[] = $result->{"{$side}_path"};
-                $result->{"{$side}_path"} = $photos->store($request->file("{$side}_photo"));
-            }
+        foreach ([['before', 'after'], ['second_before', 'second_after']] as [$beforeSlot, $afterSlot]) {
+            $wasCombined = $result->{"{$beforeSlot}_path"} !== null && $result->{"{$beforeSlot}_path"} === $result->{"{$afterSlot}_path"};
+            $newBefore = $this->storePhoto($request, "{$beforeSlot}_photo", $photos);
+            $newAfter = $this->storePhoto($request, "{$afterSlot}_photo", $photos);
+
+            $result->{"{$beforeSlot}_path"} = $newBefore ?? $result->{"{$beforeSlot}_path"};
+            // Era uma imagem com as duas fotos juntas e veio só a nova "antes": continua junta.
+            $result->{"{$afterSlot}_path"} = $newAfter ?? ($wasCombined && $newBefore !== null ? $newBefore : $result->{"{$afterSlot}_path"});
         }
 
+        if ($request->boolean('remove_second_row') && ! $request->hasFile('second_before_photo')) {
+            $result->second_before_path = null;
+            $result->second_after_path = null;
+        } elseif ($result->second_before_path !== null && $result->second_after_path === null) {
+            $result->second_after_path = $result->second_before_path;   // 2º ângulo novo, com as duas fotos juntas
+        }
+
+        $this->applyCombinedLayout($request, $result);
+        $photosChanged = $result->isDirty(array_map(fn (string $slot): string => "{$slot}_path", Result::SLOTS));
         $result->save();
-        // Foto única: o arquivo antigo (e a cópia leve do site) só sai do disco se nenhum dos lados ainda usa ele.
-        $removed = array_diff($replaced, [$result->before_path, $result->after_path]);
+
+        // Foto única: o arquivo antigo (e a cópia leve do site) só sai do disco se nenhuma posição ainda usa ele.
+        $removed = array_values(array_diff($previous, $result->photoPaths()));
         Storage::disk(Result::DISK)->delete([...$removed, ...array_map(PrivatePhoto::siteVariantPath(...), $removed)]);
 
         if ($result->wasChanged()) {
             $audit->record(AuditEvent::ResultUpdated, $result, array_keys($audit->changesOf($result)));
+        }
+
+        if ($photosChanged || $result->composite_path === null) {
+            return $this->toFraming($result, $composer, 'Fotos trocadas. Confira o novo enquadramento e salve.');
         }
 
         return redirect()->route('admin.results.show', $result)->with('status', 'Antes/depois atualizado.');
@@ -135,6 +160,9 @@ class ResultController extends Controller
         $path = match ($file) {
             'antes' => $result->before_path,
             'depois' => $result->after_path,
+            'antes-2' => $result->second_before_path,
+            'depois-2' => $result->second_after_path,
+            'montagem' => $result->composite_path,
             'termo' => $result->authorization_path,
             default => null,
         };
@@ -162,6 +190,52 @@ class ResultController extends Controller
             'text' => str_replace('{nome}', $name, (string) $settings->get('compliance.image_authorization_term')),
             'company' => $settings->get('company.name'),
         ]);
+    }
+
+    /**
+     * Monta pelo centro (rápido, no servidor) e leva para a tela de enquadramento, onde a detecção de pose
+     * ajusta zoom e alinhamento. Se a montagem falhar, as fotos originais continuam salvas.
+     */
+    private function toFraming(Result $result, ResultComposer $composer, string $message): RedirectResponse
+    {
+        try {
+            $composer->initialize($result);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.results.show', $result)
+                ->with('status', 'Fotos salvas, mas não consegui montar a imagem padronizada. Tente "Enquadramento" de novo ou troque as fotos.');
+        }
+
+        return redirect()->route('admin.results.framing.edit', $result)->with('status', $message);
+    }
+
+    /**
+     * Imagem de "antes" com as fotos juntas: "grid" = 4 fotos (as posições do 2º ângulo usam o mesmo arquivo),
+     * "pair" = 2 fotos (desfaz a grade, se era).
+     */
+    private function applyCombinedLayout(ResultRequest $request, Result $result): void
+    {
+        $layout = $request->validated('combined_layout');
+
+        if ($result->before_path !== $result->after_path || $layout === null || $request->hasFile('second_before_photo')) {
+            return;
+        }
+
+        $sharesFile = $result->second_before_path === $result->before_path;
+
+        if ($layout === 'grid') {
+            $result->second_before_path = $result->before_path;
+            $result->second_after_path = $result->before_path;
+        } elseif ($sharesFile) {
+            $result->second_before_path = null;
+            $result->second_after_path = null;
+        }
+    }
+
+    private function storePhoto(ResultRequest $request, string $field, PrivatePhoto $photos): ?string
+    {
+        return $request->hasFile($field) ? $photos->store($request->file($field), maxSide: PrivatePhoto::RESULT_MAX_SIDE) : null;
     }
 
     /**

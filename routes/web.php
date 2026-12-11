@@ -51,7 +51,7 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Fotos de antes/depois aprovadas (o arquivo fica no disco privado)
 Route::get('/site/resultados/{result}/{side}', PublicResultPhotoController::class)
-    ->whereIn('side', ['antes', 'depois'])
+    ->whereIn('side', ['antes', 'depois', 'montagem'])
     ->name('site.results.photo');
 
 // Fotos das conversas de depoimento aprovadas e autorizadas
