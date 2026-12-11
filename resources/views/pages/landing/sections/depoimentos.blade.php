@@ -33,6 +33,7 @@
     }
 
     $avaliacoes = isset($siteContent) ? $siteContent->reviews() : collect();
+    $notas = isset($siteContent) ? $siteContent->reviewStats() : null;   // selo "★ 5,0 · 44 avaliações" (null = não mostra)
     if ($avaliacoes->isNotEmpty()) {
         $depoimentos = $avaliacoes->values()->map(fn ($review, $i) => [
             'image' => null, 'alt' => '', 'h' => $alturas[$i % 3], 'review' => $review,
@@ -46,8 +47,8 @@
 <section id="depoimentos" class="relative bg-davi-black overflow-hidden lg:flex lg:justify-center">
     <div id="depo-stage" class="lp-stage relative w-full pt-14 pb-28 lg:py-0 lg:w-[1920px] lg:h-[980px] lg:shrink-0">
 
-        {{-- Cabeçalho --}}
-        <div class="px-6 text-center lg:px-0 lg:absolute lg:inset-x-0 lg:top-[78px]">
+        {{-- Cabeçalho (desktop: com o selo de notas, sobe de 78 para 46px para não encostar no carrossel, que começa em 249px) --}}
+        <div class="px-6 text-center lg:px-0 lg:absolute lg:inset-x-0 {{ $notas ? 'lg:top-[46px]' : 'lg:top-[78px]' }}">
             <p class="font-poppins font-semibold text-[11px] sm:text-sm lg:text-base tracking-[0.11em] text-white/80 uppercase">
                 Quem faz parte da TEAM DXavier
             </p>
@@ -57,6 +58,20 @@
             <p class="mx-auto mt-3 max-w-[300px] sm:max-w-none lg:mt-[15px] font-body text-sm sm:text-base lg:text-lg tracking-[0.03em] lg:tracking-[0.045em] text-white/80">
                 Mensagens reais, publicadas com autorização. Resultados variam de pessoa para pessoa.
             </p>
+
+            {{-- Selo de notas: estrelas preenchidas na proporção da média (ex.: 4,6 = 92%) --}}
+            @if ($notas)
+                <p class="mt-4 lg:mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 h-9 lg:h-8 font-poppins text-sm text-white/80">
+                    <span class="relative inline-block text-base leading-none tracking-[2px]" aria-hidden="true">
+                        <span class="text-white/20">★★★★★</span>
+                        <span class="absolute inset-0 overflow-hidden whitespace-nowrap text-[#fbbf24]" style="width: {{ $notas['average'] / 5 * 100 }}%">★★★★★</span>
+                    </span>
+                    <strong class="font-bold text-white">{{ number_format($notas['average'], 1, ',', '') }}</strong>
+                    <span class="text-white/40" aria-hidden="true">·</span>
+                    <span>{{ $notas['count'] }} avaliações de alunos</span>
+                    <span class="sr-only">Nota média {{ number_format($notas['average'], 1, ',', '') }} de 5</span>
+                </p>
+            @endif
         </div>
 
         {{-- Carrossel --}}

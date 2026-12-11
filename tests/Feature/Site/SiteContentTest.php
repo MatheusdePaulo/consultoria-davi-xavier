@@ -64,4 +64,26 @@ class SiteContentTest extends TestCase
         $this->get(route('site.results.photo', [$approved, 'depois']))->assertOk();
         $this->get(route('site.results.photo', [$revoked, 'depois']))->assertNotFound();
     }
+
+    public function test_testimonials_show_the_number_of_reviews_and_the_average_rating(): void
+    {
+        app(Settings::class)->update(['site.show_reviews' => true]);
+        Review::factory()->authorized()->create(['status' => ReviewStatus::Approved, 'rating' => 5]);
+        Review::factory()->create(['rating' => 4]);                                         // pendente também conta
+        Review::factory()->create(['rating' => 5]);
+        Review::factory()->create(['rating' => 1, 'status' => ReviewStatus::Hidden]);       // oculta não conta
+
+        $this->get(route('landing'))->assertOk()->assertSee('4,7')->assertSee('3 avaliações de alunos');
+
+        app(Settings::class)->update(['site.show_reviews' => false]);
+        $this->get(route('landing'))->assertOk()->assertDontSee('avaliações de alunos');
+    }
+
+    public function test_rating_badge_waits_for_at_least_three_reviews(): void
+    {
+        app(Settings::class)->update(['site.show_reviews' => true]);
+        Review::factory()->count(2)->authorized()->create(['status' => ReviewStatus::Approved]);
+
+        $this->get(route('landing'))->assertOk()->assertDontSee('avaliações de alunos');
+    }
 }
