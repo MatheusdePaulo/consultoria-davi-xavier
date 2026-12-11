@@ -41,6 +41,11 @@ class SalesAssistantController extends Controller
 
     public function suggest(SuggestReplyRequest $request, SalesAssistant $assistant): RedirectResponse
     {
+        // A espera pelo Gemini pode passar do limite padrão do PHP na hospedagem (às vezes 30 s).
+        if (function_exists('set_time_limit')) {
+            set_time_limit(SalesAssistant::TIMEOUT + 15);
+        }
+
         $lead = $request->lead();
         $student = $request->student();
         $suggestions = $assistant->suggest($request->mode(), (string) $request->validated('conversation'), $request->validated('note'), $lead, $student);

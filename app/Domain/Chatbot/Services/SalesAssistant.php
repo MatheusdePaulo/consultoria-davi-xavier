@@ -22,6 +22,12 @@ class SalesAssistant
     /** Separador entre as sugestões na resposta da IA. */
     private const SEPARATOR = '---';
 
+    /**
+     * Segundos de espera pelo Gemini. Escrever 3 sugestões leva de ~10 a 30 s (varia muito);
+     * o chat do site usa o limite curto de services.gemini.timeout.
+     */
+    public const TIMEOUT = 45;
+
     public function __construct(
         private GeminiClient $gemini,
         private Settings $settings,
@@ -43,6 +49,7 @@ class SalesAssistant
             [['role' => 'user', 'text' => $this->request($conversation, $note, $lead, $student)]],
             maxOutputTokens: 2048,
             temperature: 0.8,
+            timeout: self::TIMEOUT,
         );
 
         if ($reply === null) {

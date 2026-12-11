@@ -22,8 +22,9 @@ class GeminiClient
     /**
      * @param  list<array{role: 'user'|'model', text: string}>  $messages
      * @param  int  $maxOutputTokens  inclui o "raciocínio" do modelo (ver generationConfig)
+     * @param  int|null  $timeout  segundos; null = services.gemini.timeout (o do chat do site, curto)
      */
-    public function reply(string $systemInstruction, array $messages, int $maxOutputTokens = 1024, float $temperature = 0.4): ?string
+    public function reply(string $systemInstruction, array $messages, int $maxOutputTokens = 1024, float $temperature = 0.4, ?int $timeout = null): ?string
     {
         if (! $this->isConfigured()) {
             return null;
@@ -31,7 +32,7 @@ class GeminiClient
 
         try {
             $response = Http::withHeaders(['x-goog-api-key' => (string) config('services.gemini.key')])
-                ->timeout((int) config('services.gemini.timeout', 15))
+                ->timeout($timeout ?? (int) config('services.gemini.timeout', 15))
                 ->acceptJson()
                 ->post(sprintf(self::ENDPOINT, rawurlencode((string) config('services.gemini.model'))), [
                     'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
