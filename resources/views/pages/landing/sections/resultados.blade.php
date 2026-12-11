@@ -1,7 +1,7 @@
 {{-- =====================================================================
-     RESULTADOS / GALERIA — Landing (desktop 1920×900 / mobile provisório)
+     RESULTADOS / GALERIA — Landing (desktop 1920×810 / mobile provisório)
 
-     COMO TROCAR OS PLACEHOLDERS PELAS FOTOS REAIS (só mexer na lista abaixo):
+     As fotos vêm de Painel → Resultados (aprovadas e com termo assinado). Formato de cada item:
        'layout' => 'unica' | 'x2' | 'x3' | 'x4' | 'pizza'
             unica = 1 imagem (antes/depois na mesma foto)    x2 = 2 lado a lado
             x3    = 3 lado a lado   x4 = 4 lado a lado   pizza = 4 em grade 2×2
@@ -9,19 +9,17 @@
        'tempo'  => '6 meses'   (opcional) tempo da transformação, em pincelada no centro do card
        Sem 'images' (ou menos imagens que pedaços), o pedaço mostra o placeholder.
      Só publique fotos com autorização POR ESCRITO de cada aluno (LGPD).
+     As 6 fotos que eram fixas aqui foram para o painel com: php artisan app:import-site-results
      ===================================================================== --}}
 @php
     // O link do WhatsApp vem do index.blade.php ($whatsappUrl). Sem ele, o botão fica com '#'.
     $whatsappUrl = $whatsappUrl ?? '#';
 
-    $resultados = [
-        ['label' => 'Perder gordura e definir',     'layout' => 'unica', 'images' => ['images/fulana01.webp'], 'tempo' => '5 meses'],
-        ['label' => 'Ganhar massa e definir',   'layout' => 'unica', 'images' => ['images/fulana02.webp'], 'tempo' => '2 anos'],
-        ['label' => 'Emagrecer e ganhar definição',   'layout' => 'unica', 'images' => ['images/fulano03.webp'], 'tempo' => '9 meses'],
-        ['label' => 'Reduzir medidas e definir',   'layout' => 'unica', 'images' => ['images/fulana04.jpg'], 'tempo' => '3 meses'],
-        ['label' => 'Secar e ganhar definição',     'layout' => 'unica', 'images' => ['images/fulana05.png'], 'tempo' => '3 meses'],
-        ['label' => 'Secar a barriga e definir',   'layout' => 'unica', 'images' => ['images/fulana06.jpg'], 'tempo' => '11 meses'],
-    ];
+    // Os antes/depois vêm do painel (Resultados aprovados e com termo). Sem nenhum, ficam 3 cards de espera.
+    $resultados = isset($siteContent) ? $siteContent->results() : [];
+    if ($resultados === []) {
+        $resultados = array_fill(0, 3, ['label' => 'Resultado de aluno', 'layout' => 'unica', 'images' => [], 'tempo' => null]);
+    }
 
     $grades = [
         'unica' => ['cols' => 'grid-cols-1',            'n' => 1],
@@ -34,12 +32,12 @@
 
 <section id="resultados" class="relative bg-davi-black overflow-hidden lg:flex lg:justify-center">
     <div id="res-stage" data-lp-stage
-         class="lp-stage relative w-full py-14 lg:py-0 lg:w-[1920px] lg:h-[900px] lg:shrink-0">
+         class="lp-stage relative w-full py-14 lg:py-0 lg:w-[1920px] lg:h-[810px] lg:shrink-0">
 
         {{-- Setas pulsando (rolam para o carrossel) --}}
-        {{-- (no mobile as setinhas ficam no fim da hero, para aparecer na primeira tela) --}}
+        {{-- (no desktop as setinhas ficam no fim da hero; no celular não há setinhas; aqui só no tablet) --}}
         <a href="#res-carrossel" aria-label="Ver os resultados"
-           class="block max-sm:hidden mx-auto w-14 h-10 lg:mx-0 lg:absolute lg:left-[920px] lg:top-[44px] lg:w-[80px] lg:h-[56px]">
+           class="block max-sm:hidden lg:hidden mx-auto w-14 h-10">
             <svg viewBox="0 0 80 56" class="res-chev w-full h-full" aria-hidden="true">
                 <path d="M16 6 L40 24 L64 6"/><path d="M16 20 L40 38 L64 20"/><path d="M16 34 L40 52 L64 34"/>
             </svg>
@@ -47,15 +45,15 @@
 
         {{-- Título --}}
         <h2 class="mt-6 max-sm:mt-0 px-6 text-center font-title-anton uppercase text-white text-[27px] sm:text-5xl leading-[1.12]
-                   lg:mt-0 lg:px-0 lg:absolute lg:inset-x-0 lg:top-[154px] lg:text-[72px] lg:leading-[81px]">
-            A evolução de quem já está<br>
-            <span class="text-davi-red">na minha consultoria</span>
+                   lg:mt-0 lg:px-0 lg:absolute lg:inset-x-0 lg:top-[64px] lg:text-[72px] lg:leading-[81px]">
+            A evolução de quem<br>
+            <span class="text-davi-red">já faz parte da TEAM DXavier</span>
         </h2>
 
         {{-- Carrossel --}}
         <div id="res-carrossel"
              class="res-vp mt-8 overflow-hidden select-none
-                    lg:mt-0 lg:absolute lg:left-0 lg:top-[340px] lg:w-[1920px] lg:h-[380px] lg:cursor-grab lg:select-none"
+                    lg:mt-0 lg:absolute lg:left-0 lg:top-[250px] lg:w-[1920px] lg:h-[380px] lg:cursor-grab lg:select-none"
              style="touch-action: pan-y;">
             <ul id="res-track" class="flex gap-4 will-change-transform lg:gap-[32px] lg:absolute lg:left-0 lg:top-0 lg:will-change-transform">
                 @foreach ($resultados as $idx => $item)
@@ -68,8 +66,8 @@
                             <div class="grid {{ $g['cols'] }} gap-[3px] w-full h-full">
                                 @for ($i = 0; $i < $g['n']; $i++)
                                     @if (!empty($item['images'][$i]))
-                                        <img src="{{ asset($item['images'][$i]) }}" alt="Evolução de aluno da consultoria"
-                                             class="w-full h-full object-cover pointer-events-none select-none" draggable="false" loading="lazy">
+                                        <img src="{{ asset($item['images'][$i]) }}" alt="Registros de evolução física de aluno da TEAM DXavier{{ $g['n'] === 2 ? ($i === 0 ? ' (antes)' : ' (depois)') : '' }}"
+                                             class="w-full h-full object-cover pointer-events-none select-none" draggable="false" loading="lazy" decoding="async">
                                     @else
                                         <div class="flex flex-col items-center justify-center w-full h-full bg-[#363636] text-center text-[#8a8a8a] font-poppins font-semibold text-[11px] leading-[14px] uppercase">
                                             @if ($g['n'] === 1)
@@ -99,11 +97,11 @@
         </div>
 
         {{-- Esmaecido nas pontas (desktop) --}}
-        <div aria-hidden="true" class="hidden lg:block absolute left-0 top-[340px] w-[200px] h-[380px] pointer-events-none bg-gradient-to-r from-black to-transparent"></div>
-        <div aria-hidden="true" class="hidden lg:block absolute right-0 top-[340px] w-[200px] h-[380px] pointer-events-none bg-gradient-to-l from-black to-transparent"></div>
+        <div aria-hidden="true" class="hidden lg:block absolute left-0 top-[250px] w-[200px] h-[380px] pointer-events-none bg-gradient-to-r from-black to-transparent"></div>
+        <div aria-hidden="true" class="hidden lg:block absolute right-0 top-[250px] w-[200px] h-[380px] pointer-events-none bg-gradient-to-l from-black to-transparent"></div>
 
         {{-- CTA --}}
-        <div class="mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[780px] lg:top-[760px] lg:w-[360px] lg:block">
+        <div class="mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[780px] lg:top-[670px] lg:w-[360px] lg:block">
             <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener"
                class="btn-primary w-full max-w-[360px] h-14 lg:w-[360px] lg:h-[72px] px-0 py-0 text-base lg:text-lg">
                 Chamar o Davi no WhatsApp <span class="ml-2" aria-hidden="true">→</span>
@@ -170,6 +168,7 @@
             function wrap() { while (x > pos0) x -= total; while (x < pos0 - total) x += total; }
             function frame(t) {
                 var dt = Math.min(0.05, (t - last) / 1000); last = t;
+                if (!visible && !dragging) { requestAnimationFrame(frame); return; }   // fora da tela: não redesenha
                 var hoverPause = paused && mq.matches;                      // no toque não existe "hover"
                 if (!reduce && !hoverPause && !dragging && visible) x -= SPEED * dt;
                 wrap();
@@ -193,7 +192,14 @@
                 new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(stage);
             }
             fit();
-            window.addEventListener('resize', fit);
+            // No celular a barra do navegador aparece/some ao rolar e dispara "resize" só de altura:
+            // remedir nessa hora força o navegador a recalcular a página no meio da animação (travadinha).
+            var lastW = document.documentElement.clientWidth;
+            window.addEventListener('resize', function () {
+                var w = document.documentElement.clientWidth;
+                if (w === lastW) return;
+                lastW = w; fit();
+            });
             if (mq.addEventListener) mq.addEventListener('change', fit);
             requestAnimationFrame(frame);
         })();

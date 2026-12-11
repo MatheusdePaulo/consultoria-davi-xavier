@@ -13,6 +13,8 @@
      Só publique mensagens com autorização POR ESCRITO de cada aluno (LGPD),
      e com rosto/nome/telefone cobertos quando não houver autorização para isso.
      O link do WhatsApp vem de $whatsappUrl (definido no index.blade.php).
+     PAINEL (Fase 6): havendo avaliações APROVADAS e AUTORIZADAS em Painel → Avaliações, elas substituem
+     os placeholders, no mesmo cartão de conversa (texto + nota).
      ===================================================================== --}}
 @php
     $whatsappUrl = $whatsappUrl ?? '#';
@@ -30,6 +32,13 @@
         $depoimentos[] = ['image' => null, 'alt' => '', 'h' => $alturas[$i % 3], 'msgs' => $modelos[$i % 3]];
     }
 
+    $avaliacoes = isset($siteContent) ? $siteContent->reviews() : collect();
+    if ($avaliacoes->isNotEmpty()) {
+        $depoimentos = $avaliacoes->values()->map(fn ($review, $i) => [
+            'image' => null, 'alt' => '', 'h' => $alturas[$i % 3], 'review' => $review,
+        ])->all();
+    }
+
     $total   = count($depoimentos);
     $paginas = (int) ceil($total / 3);
 @endphp
@@ -40,13 +49,13 @@
         {{-- Cabeçalho --}}
         <div class="px-6 text-center lg:px-0 lg:absolute lg:inset-x-0 lg:top-[78px]">
             <p class="font-poppins font-semibold text-[11px] sm:text-sm lg:text-base tracking-[0.11em] text-white/80 uppercase">
-                Veja o que estão falando sobre
+                Quem faz parte da TEAM DXavier
             </p>
             <h2 class="mt-2 font-title-anton uppercase text-[40px] sm:text-6xl lg:text-[72px] leading-none lg:leading-[81px] tracking-[0.115em] lg:mt-[11px]">
-                <span class="text-white">A</span><span class="inline-block w-3 sm:w-5 lg:w-[29px]"></span><span class="text-davi-red">Consultoria</span>
+                <span class="text-white">Experiências de quem</span><span class="inline-block w-3 sm:w-5 lg:w-[29px]"></span><span class="text-davi-red">vive o processo</span>
             </h2>
             <p class="mx-auto mt-3 max-w-[300px] sm:max-w-none lg:mt-[15px] font-body text-sm sm:text-base lg:text-lg tracking-[0.03em] lg:tracking-[0.045em] text-white/80">
-                Mensagens reais de clientes, publicadas com autorização.
+                Mensagens reais, publicadas com autorização. Resultados variam de pessoa para pessoa.
             </p>
         </div>
 
@@ -61,8 +70,17 @@
                            lg:py-0 lg:gap-[40px] lg:h-full lg:will-change-transform lg:transition-transform lg:duration-700 lg:ease-out">
                     @foreach ($depoimentos as $i => $d)
                         <li class="depo-item shrink-0 w-[min(78vw,320px)] sm:w-[340px] lg:w-[400px]" data-i="{{ $i }}">
-                            @if (!empty($d['image']))
-                                <img src="{{ asset($d['image']) }}" alt="{{ $d['alt'] ?: 'Mensagem de aluno da consultoria' }}"
+                            @if (!empty($d['review']))
+                                <figure class="relative flex flex-col overflow-hidden rounded-2xl border border-[#1f2a30] bg-[#0b1218] min-h-[200px] max-h-[460px] lg:max-h-[500px]">
+                                    <figcaption class="flex items-center gap-3 h-[57px] px-4 bg-[#1b252d]">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-[#3a4650] font-poppins font-bold text-xs text-white">{{ mb_strtoupper(mb_substr($d['review']->author_name, 0, 1)) }}</span>
+                                        <span class="min-w-0 truncate font-poppins font-semibold text-sm text-white">{{ $d['review']->author_name }}</span>
+                                        <span class="ml-auto shrink-0 text-xs text-[#fbbf24]" aria-label="Nota {{ $d['review']->rating }} de 5">{{ str_repeat('★', $d['review']->rating) }}</span>
+                                    </figcaption>
+                                    <blockquote class="m-4 self-start rounded-[10px] bg-[#1c2a33] px-3 py-2.5 font-body text-sm leading-relaxed text-white/90 line-clamp-[12] lg:line-clamp-[14] whitespace-pre-line">{{ $d['review']->body }}</blockquote>
+                                </figure>
+                            @elseif (!empty($d['image']))
+                                <img src="{{ asset($d['image']) }}" alt="{{ $d['alt'] ?: 'Mensagem de aluno da TEAM DXavier' }}"
                                      class="block w-full h-auto rounded-2xl border border-white/10 select-none" draggable="false" loading="lazy">
                             @else
                                 <div class="relative overflow-hidden rounded-2xl border border-[#1f2a30] bg-[#0b1218] h-[430px] sm:h-[460px] lg:h-[var(--h)]" style="--h: {{ $d['h'] }}px">
@@ -130,10 +148,11 @@
         </div>
 
         {{-- CTA --}}
-        <div class="mt-8 sm:mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[795px] lg:top-[859px]">
+        {{-- Botão mais largo que o Figma (330 → 420 no desktop) para caber "TEAM DXavier" numa linha; continua centralizado (750 + 420/2 = 960) --}}
+        <div class="mt-8 sm:mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[750px] lg:top-[859px]">
             <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener"
-               class="btn-primary w-full max-w-[330px] h-14 lg:w-[330px] lg:h-[68px] px-0 py-0 text-base lg:text-lg">
-                Chamar o Davi no WhatsApp <span class="ml-2" aria-hidden="true">→</span>
+               class="btn-primary w-full max-w-[400px] h-14 lg:w-[420px] lg:h-[68px] px-0 py-0 text-sm sm:text-base lg:text-lg">
+                Quero fazer parte da TEAM DXavier <span class="ml-2" aria-hidden="true">→</span>
             </a>
         </div>
 

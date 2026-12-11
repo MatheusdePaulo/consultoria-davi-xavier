@@ -1,26 +1,28 @@
 {{-- =====================================================================
      SERVIÇOS — "Acompanhamento personalizado" (desktop 1920×1290 / mobile provisório)
-     Imagem: public/images/davi-xavier-celular.webp (1208×1302, fundo PRETO, sem transparência — o mix-blend-lighten some com o preto sobre o fundo cinza em todas as telas).
+     Imagem: public/images/davi-xavier-celular-transparente.webp (1208×1302): cópia da davi-xavier-celular.webp com o fundo preto já transparente.
+     Só o mix-blend-lighten não bastava: no iPhone o Safari não mistura com o painel cinza (feito com clip-path) e o fundo preto aparecia.
      Projeto padrão = 12 MESES (sem escolha de plano 3/6/12 nesta versão).
      O link do WhatsApp vem de $whatsappUrl (definido no index.blade.php).
      ===================================================================== --}}
 @php
     $whatsappUrl = $whatsappUrl ?? '#';
     $passos = [
-        ['No começo',              ', conhecemos a sua rotina, o seu histórico e os seus objetivos, com registro de fotos e avaliação das medidas corporais.'],
-        ['Durante o acompanhamento', ', consultas e retornos regulares para acompanhar a sua evolução e ajustar o caminho.'],
-        ['No dia a dia',           ', você acompanha tudo pelo aplicativo e pode enviar suas refeições por lá. A correção dos exercícios é feita por vídeo, direto no WhatsApp.'],
+        // Cada texto cabe em 3 linhas no desktop: cards da mesma altura do layout (124px) e espaço igual entre eles.
+        ['Tudo começa com você.',                ' Conheço sua rotina, seu histórico e seus objetivos, com fotos e medidas do seu ponto de partida.'],
+        ['Você não fica sozinho no processo.',   ' Com encontros e retornos regulares, acompanho sua evolução.'],
+        ['Suporte que faz parte da sua rotina.', ' Acompanhe seus registros pelo aplicativo e fale direto comigo pelo WhatsApp.'],
     ];
 @endphp
 
 <section id="servicos" class="relative bg-davi-black overflow-hidden lg:flex lg:justify-center">
-    <div id="serv-stage" class="serv-stage lp-stage relative w-full lg:w-[1920px] lg:h-[1290px] lg:shrink-0">
+    <div id="serv-stage" class="serv-stage lp-stage relative w-full lg:w-[1920px] lg:h-[1250px] lg:shrink-0">
 
         {{-- Painel cinza com o recorte inferior (desktop) --}}
         <div aria-hidden="true" class="serv-panel hidden lg:block absolute top-0 -left-[3000px] w-[7920px] h-full bg-[#1e1e1e]"></div>
         {{-- Traço vermelho pulsando em cima do recorte (mobile/tablet: no degrau do meio do recorte em escada do .serv-stage) --}}
         <div aria-hidden="true" class="serv-line absolute left-[25%] bottom-[24px] w-[45.6%] sm:bottom-[32px]
-                                       lg:left-[480px] lg:top-[1224px] lg:bottom-auto lg:w-[875px] h-px bg-gradient-to-r from-transparent via-davi-red to-transparent"></div>
+                                       lg:left-[480px] lg:top-[1184px] lg:bottom-auto lg:w-[875px] h-px bg-gradient-to-r from-transparent via-davi-red to-transparent"></div>
 
         {{-- Brilho vermelho atrás do celular --}}
         <div aria-hidden="true" class="hidden lg:block absolute left-[1080px] top-[320px] w-[460px] h-[500px] rounded-full bg-davi-red/20 blur-[110px] pointer-events-none"></div>
@@ -37,8 +39,8 @@
             {{-- Título --}}
             <h2 class="font-title-anton uppercase text-white text-[34px] sm:text-5xl leading-[1.1] mb-8
                        lg:absolute lg:left-[118px] lg:top-[138px] lg:mb-0 lg:text-[72px] lg:leading-[81px] lg:whitespace-nowrap">
-                Acompanhamento<br>
-                <span class="text-davi-red">Personalizado</span>
+                A sua evolução,<br>
+                <span class="text-davi-red">de forma personalizada</span>
             </h2>
 
             {{-- Degraus --}}
@@ -75,7 +77,7 @@
             </div>
 
             {{-- Celular + Davi: no mobile/tablet fica abaixo dos cards; no desktop é posicionado no palco (lado direito) --}}
-            <img src="{{ asset('images/davi-xavier-celular.webp') }}" alt="Aplicativo e acompanhamento do Davi Xavier"
+            <img src="{{ asset('images/davi-xavier-celular-transparente.webp') }}" alt="Davi Xavier com o celular, ilustrando o acompanhamento digital da TEAM DXavier"
                  class="relative block mx-auto mt-10 w-full max-w-[420px] h-auto
                         mix-blend-lighten lg:max-w-none lg:mt-0 lg:mx-0 lg:absolute lg:left-[1190px] lg:top-[225px] lg:w-[671px] lg:h-[723px]"
                  loading="lazy">
@@ -104,7 +106,7 @@
 
                 {{-- w-0 + min-w-full: o texto não alarga o bloco, só ocupa a largura da frase e quebra a linha --}}
                 <p class="mt-3 w-0 min-w-full max-sm:text-right font-body text-sm lg:text-base leading-relaxed lg:leading-6 text-white/80 lg:min-w-0 lg:w-[616px]">
-                    Evolução de verdade leva tempo. Por isso o projeto do Davi é de 12 meses, com suporte e ajustes durante todo o caminho.
+                    Evolução não se constrói da noite para o dia. Por isso, são 12 meses de acompanhamento, com suporte, retornos e continuidade.
                 </p>
                 </div>
             </div>

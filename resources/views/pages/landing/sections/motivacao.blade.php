@@ -1,5 +1,5 @@
 {{-- =====================================================================
-     MOTIVAÇÃO — "Nunca mais se sinta perdido…" (desktop 1920×1297 / mobile provisório)
+     MOTIVAÇÃO — "Nunca mais se sinta perdido…" (desktop 1920×1181 / mobile provisório)
      O link do WhatsApp vem de $whatsappUrl (definido no index.blade.php).
      ===================================================================== --}}
 @php
@@ -8,12 +8,11 @@
         ['Acompanhamento individual', ' pensado para a sua rotina, o seu histórico e o seu objetivo, sem fórmula pronta.'],
         ['Suporte direto no WhatsApp', ' para tirar dúvidas, enviar feedbacks e pedir ajustes quando precisar.'],
         ['Ajustes ao longo do caminho', ' com consultas e feedbacks periódicos para acompanhar a sua evolução.'],
-        ['Evolução registrada', ' com fotos e medidas periódicas, para você enxergar o progresso que o espelho nem sempre mostra.'],
     ];
 @endphp
 
 <section id="motivacao" class="relative bg-davi-black overflow-hidden lg:flex lg:justify-center">
-    <div id="mot-stage" class="lp-stage relative w-full py-16 lg:py-0 lg:w-[1920px] lg:h-[1297px] lg:shrink-0">
+    <div id="mot-stage" class="lp-stage relative w-full py-16 lg:py-0 lg:w-[1920px] lg:h-[1181px] lg:shrink-0">
 
         {{-- Marca d'água "EVOLUÇÃO" (só contorno) + brilho vermelho atrás do título --}}
         <div aria-hidden="true" class="hidden lg:block absolute inset-x-0 top-[62px] text-center font-title-anton uppercase text-[388px] leading-[1] tracking-[0.04em] pl-[0.04em] select-none pointer-events-none mot-outline">Evolução</div>
@@ -36,16 +35,22 @@
 
         {{-- Bloco "o que você tem" --}}
         <div class="relative mt-12 px-6 flex flex-col gap-8 lg:mt-0 lg:px-0 lg:block">
-            <h3 class="font-title-anton uppercase text-white text-[28px] sm:text-4xl sm:text-center leading-[1.18]
-                       lg:text-left lg:absolute lg:left-[360px] lg:top-[650px] lg:text-[42px] lg:tracking-[-0.01em] lg:leading-[52px] lg:whitespace-nowrap">
-                Na consultoria do Davi,<br>
-                você não passa por isso sozinho.<br>
-                <span class="text-davi-red">Veja o que você tem:</span>
-            </h3>
+            {{-- Desktop: título em 4 linhas + frase de apoio, centralizados na altura dos 3 cards (649 → 977) --}}
+            <div class="lg:absolute lg:left-[360px] lg:top-[668px] lg:w-[560px]">
+                <h3 class="font-title-anton uppercase text-white text-[28px] sm:text-4xl sm:text-center leading-[1.18]
+                           lg:text-left lg:text-[42px] lg:tracking-[-0.01em] lg:leading-[52px] lg:whitespace-nowrap">
+                    Na consultoria do Davi,<br>
+                    você não passa<br class="hidden lg:inline"> por isso sozinho.<br>
+                    <span class="text-davi-red">Veja o que você tem:</span>
+                </h3>
+                <p class="mt-3 sm:text-center lg:text-left lg:mt-6 font-body text-sm sm:text-base lg:text-[18px] leading-relaxed lg:leading-[28.8px] text-white/85">
+                    São 12 meses lado a lado, com suporte e retornos para você manter a constância no seu ritmo.
+                </p>
+            </div>
 
             <ul class="flex flex-col gap-4 sm:w-full sm:max-w-[575px] sm:mx-auto lg:gap-0 lg:max-w-none lg:mx-0">
                 @foreach ($beneficios as $i => $b)
-                    @php $top = [649, 765.5, 882, 998.5][$i]; @endphp
+                    @php $top = [649, 765.5, 882][$i]; @endphp
                     <li class="mot-card relative flex items-start gap-3 rounded-[14px] border border-[#222] bg-[#111] px-5 py-5
                                lg:absolute lg:top-[var(--t)] lg:left-[974px] lg:w-[575px] lg:h-[95px] lg:items-center lg:px-[22px] lg:py-0 lg:gap-[14px]"
                         style="--d: {{ $i * 160 }}ms; --t: {{ $top }}px">
@@ -61,7 +66,7 @@
         </div>
 
         {{-- CTA --}}
-        <div class="relative mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[795px] lg:top-[1153px]">
+        <div class="relative mt-10 px-6 flex justify-center lg:mt-0 lg:px-0 lg:absolute lg:left-[795px] lg:top-[1037px]">
             <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener"
                class="btn-primary w-full max-w-[330px] h-14 lg:w-[330px] lg:h-[68px] px-0 py-0 text-base lg:text-lg">
                 Chamar o Davi no WhatsApp <span class="ml-2" aria-hidden="true">→</span>

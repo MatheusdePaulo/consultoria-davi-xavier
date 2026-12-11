@@ -35,13 +35,13 @@
             <div class="font-body text-base leading-relaxed text-white space-y-4
                         lg:absolute lg:left-0 lg:top-[357px] lg:w-[640px] lg:space-y-[20px] lg:text-[18px] lg:leading-[27.4px]">
                 <p>
-                    Prazer, eu sou o <strong class="font-bold">Davi Xavier</strong>, graduando em Nutrição e fundador da DXavier Team.
+                    Prazer, eu sou o <strong class="font-bold">Davi Xavier</strong>, fundador da TEAM DXavier. A disciplina e a constância sempre fizeram parte da minha história.
                 </p>
                 <p>
-                    Comecei a trabalhar muito jovem, ajudando meu pai na roça e estudando ao mesmo tempo. Sempre tive o sonho de fazer parte da PMCE. Em 2019, comecei a me exercitar e a adotar um estilo de vida saudável. Cuidar da saúde despertou em mim o desejo de ajudar outras pessoas.
+                    Comecei a trabalhar muito jovem, ajudando meu pai na roça enquanto estudava. Sonhava em fazer parte da PMCE e, com disciplina, realizei esse sonho: sou policial militar. Em 2019, comecei a me exercitar e adotei um estilo de vida mais saudável, que transformou minha relação com a saúde e com a rotina.
                 </p>
                 <p>
-                    Hoje, minha missão é clara: ajudar pessoas a mudarem de vida através da saúde e da disciplina.
+                    Hoje, minha missão é ajudar outras pessoas a construírem sua própria jornada de evolução, com disciplina, proximidade e acompanhamento individual.
                 </p>
             </div>
 

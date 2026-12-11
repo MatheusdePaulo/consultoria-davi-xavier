@@ -17,9 +17,9 @@
 
 <a id="chat-fab" href="{{ route('chatbot.duvidas') }}" aria-label="Ficou com dúvida? Converse com a IA do Davi"
    aria-controls="chat-panel" aria-expanded="false"
-   class="chat-fab group fixed z-50 pointer-events-none right-4 bottom-4 lg:right-8 lg:bottom-8 flex items-center gap-3">
+   class="chat-fab chat-fab-off group fixed z-50 pointer-events-none right-4 bottom-4 lg:right-8 lg:bottom-8 flex items-center gap-3">
 
-    {{-- Balão de dúvida (entra alguns segundos depois de abrir a página; o wrap esconde no fim do rodapé) --}}
+    {{-- Balão de dúvida: só aparece depois que a pessoa passou pela seção Serviços (antes disso ainda não viu o site) e some no fim do rodapé --}}
     <span class="chat-fab-bubble-wrap block pointer-events-auto">
     <span class="chat-fab-bubble relative block pointer-events-none whitespace-nowrap rounded-2xl rounded-br-sm bg-white
                  px-3 py-2 lg:px-4 lg:py-[10px] shadow-lg font-poppins text-black leading-tight">
@@ -54,13 +54,18 @@
         var frame = document.getElementById('chat-panel-frame');
         if (!fab) return;
 
-        // esconde só o balão de texto no fim do rodapé
+        // balão de texto: aparece quando o fim da seção Serviços entra na tela; some de novo no fim do rodapé
+        var servicos = document.getElementById('servicos');
         var credits = document.getElementById('foot-credits');
-        if (credits && 'IntersectionObserver' in window) {
-            new IntersectionObserver(function (en) {
-                fab.classList.toggle('chat-fab-off', en[0].isIntersecting);
-            }, { threshold: 0 }).observe(credits);
+        function updateBubble() {
+            var vh = window.innerHeight;
+            var passouServicos = !servicos || servicos.getBoundingClientRect().bottom <= vh;
+            var noRodape = credits && credits.getBoundingClientRect().top < vh;
+            fab.classList.toggle('chat-fab-off', !passouServicos || !!noRodape);
         }
+        updateBubble();
+        window.addEventListener('scroll', updateBubble, { passive: true });
+        window.addEventListener('resize', updateBubble);
 
         if (!panel || !frame) return;
         function setOpen(open) {

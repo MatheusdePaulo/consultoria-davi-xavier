@@ -4,15 +4,23 @@
     $modo = ($modo ?? 'classificacao') === 'duvidas' ? 'duvidas' : 'classificacao';
     // ?embed=1 → aberto DENTRO do painel flutuante da landing (iframe): sem fundo, sem moldura, X fecha o painel
     $embed = $modo === 'duvidas' && request()->boolean('embed');
+    // ?de=site → aberto por um botão da landing: o topo mostra um X que volta para o site (e não a seta para a tela de entrada)
+    $fromSite = ! $embed && $modo === 'classificacao' && request()->query('de') === 'site';
 @endphp
-@section('title', $modo === 'duvidas' ? 'Mini Xavier — Tire suas dúvidas' : 'Mini Xavier — IA do Davi Xavier')
+@section('title', $modo === 'duvidas' ? 'Tire suas dúvidas com a IA do Davi | TEAM DXavier' : 'Converse com a IA do Davi | TEAM DXavier')
 @section('meta_description', $modo === 'duvidas'
-    ? 'Tire suas dúvidas sobre a consultoria do Davi Xavier com o Mini Xavier, a IA do Davi.'
-    : 'Converse com o Mini Xavier, a IA do Davi: tire dúvidas e responda algumas perguntas rápidas para o Davi entender o seu momento.')
+    ? 'Tire suas dúvidas sobre o acompanhamento da TEAM DXavier com o Mini Xavier, a IA do Davi.'
+    : 'Converse com o Mini Xavier, a IA do Davi: tire suas dúvidas e conte um pouco sobre seus objetivos.')
+{{-- O chat não entra no Google (conversa, não conteúdo); os links dele podem ser seguidos. --}}
+@section('robots', 'noindex, follow')
 
 {{-- =====================================================================
-     CHAT COM A IA (Mini Xavier) — SIMULAÇÃO
-       • Roteiro fixo, tudo roda no navegador. NADA é enviado para servidor.
+     CHAT COM A IA (Mini Xavier)
+       • O roteiro (consentimento, triagem, dúvidas dos botões) roda no navegador.
+       • Pergunta ESCRITA: primeiro procura nas respostas fixas abaixo (FAQ), que não gastam crédito.
+         Só o que fica FORA do roteiro vai para /chat/mensagem (Gemini, chave só no servidor).
+         Sem IA ou com erro, cai na mensagem padrão de chamar o Davi no WhatsApp. As mensagens não são guardadas.
+       • Fim da triagem (com consentimento): pede o WhatsApp e cria o lead no painel (/chat/lead).
        • DOIS MODOS ($modo, definido na rota — routes/web.php):
            classificacao (/chat, vem da tela de entrada):
              consentimento (LGPD) → nome → objetivo → atendimento → rotina → resumo + WhatsApp,
@@ -20,15 +28,12 @@
            duvidas (/chat/duvidas, vem da landing page):
              só tira dúvidas (mesmas respostas por palavras-chave). Não pede nem guarda dados.
        • Sugestões (chips) de dúvida que já foram respondidas não aparecem de novo.
-       • NÃO há IA de verdade aqui: as respostas são o roteiro abaixo (FAQ). Para trocar por um modelo
-         (ex.: Gemini), a chamada deve ir para uma rota no Laravel — nunca colocar a chave da API no navegador.
        • Responsivo: mobile = tela cheia · tablet = janela 720px · desktop = janela 860px.
 
-       ANTES DE PUBLICAR (trocar abaixo):
-         $whatsappBase    → https://wa.me/55DDDNUMERO  (só o link, sem ?text=)
-         $privacidadeUrl  → rota da política de privacidade
+       $whatsappBase vem de Painel → Configurações → WhatsApp.
        EMBED (/chat/duvidas?embed=1): versão que abre no painel do canto da landing (chat-flutuante.blade.php);
          o X avisa a página de fora (postMessage 'mx-close') para fechar o painel.
+       DO SITE (/chat?de=site): links da landing para o chat; no lugar da seta "voltar" aparece um X que volta para a landing.
        O botão "voltar" leva para url('/') — se a tela de entrada tiver outra rota, troque.
 
        Regras do conteúdo (não inventar promessa): sem preço, sem prometer resultado,
@@ -37,8 +42,10 @@
 
 @section('content')
     @php
-        $whatsappBase   = 'https://wa.me/55DDDNUMERO';   // TODO: número do Davi
-        $privacidadeUrl = '#';                            // TODO: rota da política de privacidade
+        $whatsappDigits = \App\Domain\Leads\Support\Phone::digits((string) app(\App\Domain\Core\Services\Settings::class)->get('company.whatsapp'));
+        $whatsappBase   = $whatsappDigits !== '' ? 'https://wa.me/'.$whatsappDigits : '#';
+        $privacidadeUrl = route('privacy');
+        $aiOn           = app(\App\Domain\Chatbot\Services\MiniXavier::class)->isAvailable();
     @endphp
     @if ($embed)
     <main class="relative h-[100dvh] bg-[#070707] overflow-hidden">
@@ -71,6 +78,11 @@
                             class="order-last ml-auto flex items-center justify-center w-10 h-10 rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors">
                         <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
+                    @elseif ($fromSite)
+                    <a href="{{ route('landing') }}" aria-label="Fechar o chat e voltar para o site"
+                       class="order-last ml-auto flex items-center justify-center w-10 h-10 rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </a>
                     @else
                     <a href="{{ $modo === 'duvidas' ? route('landing') : url('/') }}" aria-label="{{ $modo === 'duvidas' ? 'Voltar para o site' : 'Voltar para o início' }}"
                        class="flex items-center justify-center w-10 h-10 rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors">
@@ -91,7 +103,7 @@
                         <p class="font-body text-xs text-davi-silver truncate">IA do Davi · online agora</p>
                     </div>
 
-                    @if ($modo === 'classificacao')
+                    @if ($modo === 'classificacao' && ! $fromSite)
                     <a href="{{ route('landing') }}"
                        class="btn-outline hidden sm:inline-flex ml-auto !h-10 !px-5 !py-0 !border !text-sm">
                         Ver o site
@@ -141,6 +153,11 @@
                 var AVATAR = '{{ asset('images/mini-xavier.webp') }}';
                 var EMBED = {{ $embed ? 'true' : 'false' }};          // painel da landing: sugestões menores
                 var MODO = '{{ $modo }}';                       // 'classificacao' | 'duvidas'
+                var AI_ON = {{ $aiOn ? 'true' : 'false' }};     // IA (Gemini) ligada no painel e com chave
+                var MSG_URL = @js(route('chatbot.message'));
+                var LEAD_URL = @js(route('chatbot.lead'));
+                var CSRF = @js(csrf_token());
+                var history = [];                                // últimas perguntas/respostas livres (contexto da IA)
 
                 var log = document.getElementById('mx-log');
                 var chipsEl = document.getElementById('mx-chips');
@@ -157,6 +174,13 @@
                 function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
                 function toBottom() { log.scrollTo({ top: log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' }); }
                 function fill(t) { return t.replace('{nome}', data.nome || ''); }
+                function post(url, body) {
+                    return fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+                        body: JSON.stringify(body)
+                    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); });
+                }
 
                 /* ---------- balões ---------- */
                 function botAvatar(show) {
@@ -296,7 +320,7 @@
                     var c = el('div', 'w-full max-w-[88%] md:max-w-[75%] overflow-hidden rounded-2xl border border-davi-red-dark bg-[#0d0d0d]');
                     c.appendChild(el('p', 'px-4 py-3 font-poppins font-bold text-sm tracking-[0.08em] uppercase text-white bg-gradient-to-r from-davi-red-dark/80 to-transparent', 'Resumo para o Davi'));
                     var dl = el('dl', 'px-4 py-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-body text-sm');
-                    [['Nome', data.nome], ['Objetivo', data.objetivo], ['Atendimento', data.modalidade], ['Rotina', data.rotina]].forEach(function (p) {
+                    [['Nome', data.nome], ['Objetivo', data.objetivo], ['Atendimento', data.modalidade], ['Rotina', data.rotina], ['WhatsApp', data.whatsapp]].forEach(function (p) {
                         dl.appendChild(el('dt', 'text-davi-silver', p[0])); dl.appendChild(el('dd', 'text-white', p[1] || '—'));
                     });
                     c.appendChild(dl);
@@ -342,20 +366,56 @@
                     } else if (step === 'rotina') {
                         data.rotina = label;
                         if (!await say(['Perfeito, {nome}! Já tenho o suficiente para o Davi te entender.',
-                            'Se você tem alguma lesão ou condição de saúde, conte direto para ele. E vale conversar com o seu médico antes de começar.',
+                            'Quer que o Davi te chame no WhatsApp? Me passa o seu número com DDD.'], tk)) return;
+                        ask('Qual é o seu WhatsApp com DDD?', [{ label: 'Prefiro chamar eu mesmo', value: 'pular' }], 'whatsapp');
+                    } else if (step === 'whatsapp') {
+                        if (value !== 'pular') {
+                            var res = null;
+                            try {
+                                res = await post(LEAD_URL, { consent: true, name: data.nome, phone: label, goal: data.objetivo, format: data.modalidade, routine: data.rotina });
+                            } catch (e) { res = null; }
+                            if (token_changed(tk)) return;
+                            if (res && res.status === 422) {
+                                var msg = (res.body && res.body.errors && res.body.errors.phone) ? res.body.errors.phone[0] : 'Não consegui registrar esse número.';
+                                if (!await say([msg], tk)) return;
+                                ask('Qual é o seu WhatsApp com DDD?', [{ label: 'Prefiro chamar eu mesmo', value: 'pular' }], 'whatsapp');
+                                busy = false; input.focus(); return;
+                            }
+                            data.whatsapp = label;
+                            if (!await say([res && res.ok ? 'Anotado! O Davi vai te chamar em breve.' : 'Não consegui avisar o Davi agora, mas você pode chamar ele pelo botão abaixo.'], tk)) return;
+                        }
+                        if (!await say(['Se você tem alguma lesão ou condição de saúde, conte direto para ele. E vale conversar com o seu médico antes de começar.',
                             'Esse é o resumo da nossa conversa:'], tk)) return;
                         summary();
                         await sleep(500);
                         if (!await say(['O acompanhamento principal do Davi é o de 12 meses. No WhatsApp ele explica como funciona e tira todas as suas dúvidas.'], tk)) return;
                         step = 'livre'; current = null; setChips(faqChips());
                     }
-                    busy = false; if (step === 'nome') input.focus();
+                    busy = false; if (step === 'nome' || step === 'whatsapp') input.focus();
                 }
+                function token_changed(tk) { return tk !== run; }
 
                 async function answerFaq(text, rule, viaChip) {
                     var tk = run; busy = true; setChips([]);
-                    if (rule && asked.indexOf(rule) < 0) asked.push(rule);
-                    var ok = await say(rule ? rule[1] : ['Não tenho essa resposta com segurança por aqui. O Davi responde isso melhor: quer chamar ele no WhatsApp?'], tk);
+                    var aiReply = null;
+                    if (AI_ON && !viaChip && !rule) {                // o roteiro responde o que conhece (economiza crédito); a IA só o que fica fora dele
+                        var t = typing();
+                        try {
+                            var res = await post(MSG_URL, { message: text, history: history.slice(-8) });
+                            aiReply = res.ok && res.body && res.body.reply ? res.body.reply : null;
+                        } catch (e) { aiReply = null; }
+                        t();
+                        if (tk !== run) return;
+                    }
+                    var ok;
+                    if (aiReply) {
+                        history.push({ role: 'user', text: text }, { role: 'model', text: aiReply });
+                        bubble('bot', aiReply);
+                        ok = true;
+                    } else {
+                        if (rule && asked.indexOf(rule) < 0) asked.push(rule);
+                        ok = await say(rule ? rule[1] : ['Não tenho essa resposta com segurança por aqui. O Davi responde isso melhor: quer chamar ele no WhatsApp?'], tk);
+                    }
                     if (!ok) return;
                     if (current) {                                   // estava no meio do fluxo: retoma a pergunta
                         if (!await say(['Voltando: ' + current.question.charAt(0).toLowerCase() + current.question.slice(1)], tk)) return;
@@ -372,7 +432,7 @@
                     if (busy) return;
                     bubble('user', c.label);
                     if (c.faq) { answerFaq(c.faq, faqFind(c.faq), true); return; }
-                    if (step === 'consent') { advance(c.value, c.label); return; }
+                    if (step === 'consent' || step === 'whatsapp') { advance(c.value, c.label); return; }
                     advance(null, c.label);
                 }
 
@@ -387,6 +447,11 @@
                         rule = faqFind(text);
                         answerFaq(text, rule);
                         return;
+                    }
+                    if (step === 'whatsapp') {
+                        if ((text.match(/\d/g) || []).length >= 10 && text.indexOf('?') < 0) { advance(null, text.trim()); return; }
+                        if (/^(nao|n\b|prefiro|pular)/.test(norm(text))) { advance('pular', text); return; }
+                        answerFaq(text, faqFind(text)); return;
                     }
                     if (step === 'nome') {
                         if (text.length <= 30 && text.indexOf('?') < 0) {
@@ -429,7 +494,7 @@
                     busy = false;
                 }
                 function restart() {
-                    run++; data = {}; step = 'consent'; lastWho = null; current = null; asked = [];
+                    run++; data = {}; step = 'consent'; lastWho = null; current = null; asked = []; history = [];
                     log.innerHTML = ''; setChips([]); start();
                 }
 

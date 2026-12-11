@@ -122,7 +122,7 @@ html { scroll-behavior: smooth; }
 }
 @media (min-width:640px) and (max-width:1023px){.serv-stage{--d1:32px;--d2:76px}}
 @media (min-width:1024px){
-    .serv-panel{clip-path:polygon(0 0,7920px 0,7920px 1166px,4458px 1166px,4355px 1225px,3473px 1225px,3473px 1266px,0 1266px)}
+    .serv-panel{clip-path:polygon(0 0,7920px 0,7920px 1126px,4458px 1126px,4355px 1185px,3473px 1185px,3473px 1226px,0 1226px)}
 }
 .mes-bar{opacity:.22;transform:scaleY(.55);transform-origin:bottom;transition:opacity .5s ease,transform .5s ease,box-shadow .5s ease}
 .serv-vis .mes-bar{opacity:1;transform:none;transition-delay:calc(var(--i) * 90ms)}
@@ -168,6 +168,10 @@ html { scroll-behavior: smooth; }
 
 /* ===== Sobre: parte de baixo da foto vai sumindo no fundo preto ===== */
 .sobre-foto{-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+/* Só mobile (abaixo de sm): o topo da foto também some no preto, para não parecer que a seção acabou ali (página contínua) */
+@media (max-width:639px){
+    .sobre-foto{-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8%,#000 22%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8%,#000 22%,#000 70%,transparent)}
+}
 
 /* ===== DEPOIMENTOS ===== */
 .depo-vp{scrollbar-width:none}.depo-vp::-webkit-scrollbar{display:none}
@@ -215,4 +219,24 @@ html { scroll-behavior: smooth; }
    do card-desktop.png (borda = 3px; canto inferior esquerdo arredondado). O topo continua vazando para cima. */
 @media (min-width:1024px){
     .entry-photo{clip-path:inset(-600px -600px 4px 3px round 0 0 0 14px)}
+}
+
+/* ===== ENTRADA — MOBILE (adicionar no FINAL do app.css) ===== */
+.m-card{
+    background:rgba(6,6,6,.96);
+    border:2px solid #C20B05;
+    border-radius:22px;
+    /* 3ª sombra = bloom em volta do card, com metade da força do brilho atrás das fotos (.m-bloom: .43 → .22) */
+    box-shadow:0 0 22px rgba(225,6,0,.32), inset 0 0 18px rgba(225,6,0,.14), 0 0 48px 10px rgba(225,6,0,.22);
+}
+.m-card .card-light{inset:-2px;border-radius:22px;padding:2px}
+/* bloom: brilho vermelho fraco atrás da cabeça das fotos (gradiente, sem blur, para ficar leve no celular) */
+.m-bloom{
+    pointer-events:none;
+    background:radial-gradient(closest-side,rgba(225,6,0,.43) 0%,rgba(225,6,0,.2) 50%,rgba(225,6,0,0) 100%);
+}
+/* foto do Davi: some suavemente no preto, embaixo */
+.m-photo{
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 48%,rgba(0,0,0,.55) 74%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0,#000 48%,rgba(0,0,0,.55) 74%,transparent 100%);
 }

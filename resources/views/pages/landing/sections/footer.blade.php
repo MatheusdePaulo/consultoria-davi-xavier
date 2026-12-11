@@ -1,6 +1,6 @@
 {{-- =====================================================================
      FOOTER — Landing (desktop 1920×328 / mobile provisório)
-     TODO: trocar os '#' pelos links reais (política de privacidade, exclusão de dados, termos de uso).
+     Links de Informações → páginas legais (Fase 7).
      ===================================================================== --}}
 @php
     $whatsappUrl  = $whatsappUrl ?? '#';
@@ -18,8 +18,8 @@
             <div class="lg:absolute lg:left-0 lg:top-[58px]">
                 <p class="font-poppins font-semibold text-[9px] lg:text-[10px] tracking-[0.35em] text-davi-silver uppercase">Team</p>
                 <p class="font-title-anton uppercase text-white text-[34px] lg:text-[42px] leading-none mt-1">DXavier</p>
-                <p class="mt-3 max-w-[300px] font-body text-sm leading-6 text-davi-text">Consultoria de evolução física, online e presencial.</p>
-                <p class="mt-[18px] font-body text-[13px] text-davi-silver">Davi Xavier · graduando em Nutrição</p>
+                <p class="mt-3 max-w-[300px] font-body text-sm leading-6 text-davi-text">Acompanhamento individual com foco em evolução física e consistência.</p>
+                <p class="mt-[18px] font-body text-[13px] text-davi-silver">Davi Xavier · Pindoretama – CE</p>
             </div>
 
             {{-- Contato --}}
@@ -30,7 +30,7 @@
                 <ul class="mt-[27px] space-y-[14px] font-body text-sm text-davi-text">
                     <li><a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="foot-link font-semibold text-white">WhatsApp <span class="text-davi-red" aria-hidden="true">→</span></a></li>
                     <li><a href="{{ $instagramUrl }}" target="_blank" rel="noopener" class="foot-link"><span class="font-semibold text-white">Instagram</span> @davixavier.consultoria</a></li>
-                    <li class="text-davi-silver">Cascavel · online e presencial</li>
+                    <li class="text-davi-silver">Online e presencial · Cascavel e região</li>
                 </ul>
             </nav>
 
@@ -40,9 +40,9 @@
                     <span aria-hidden="true" class="block w-[22px] h-px bg-davi-red"></span>Informações
                 </p>
                 <ul class="mt-[27px] space-y-[14px] font-body text-sm text-davi-text">
-                    <li><a href="#" class="foot-link">Política de privacidade</a></li>
-                    <li><a href="#" class="foot-link">Exclusão de dados (LGPD)</a></li>
-                    <li><a href="#" class="foot-link">Termos de uso</a></li>
+                    <li><a href="{{ route('privacy') }}" class="foot-link">Política de privacidade</a></li>
+                    <li><a href="{{ route('privacy.request') }}" class="foot-link">Exclusão de dados (LGPD)</a></li>
+                    <li><a href="{{ route('terms') }}" class="foot-link">Termos de uso</a></li>
                 </ul>
             </nav>
 
