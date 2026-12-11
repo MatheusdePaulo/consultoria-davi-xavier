@@ -123,13 +123,13 @@
                 @method('PUT')
                 <div class="lg:col-span-2">
                     <label for="f-prompt-base" class="adm-label">Instruções gerais</label>
-                    <textarea id="f-prompt-base" name="prompts[base]" rows="6" maxlength="3000" required class="adm-input">{{ old('prompts.base', $prompts['base']) }}</textarea>
+                    <textarea id="f-prompt-base" name="prompts[base]" rows="6" maxlength="{{ \App\Http\Requests\Admin\Assistant\UpdateAssistantPromptsRequest::MAX_LENGTH }}" required class="adm-input">{{ old('prompts.base', $prompts['base']) }}</textarea>
                     @error('prompts.base') <p class="adm-error">{{ $message }}</p> @enderror
                 </div>
                 @foreach ($modes as $index => $mode)
                     <div>
                         <label for="f-prompt-{{ $mode->value }}" class="adm-label">{{ $index + 1 }}. {{ $mode->label() }}</label>
-                        <textarea id="f-prompt-{{ $mode->value }}" name="prompts[{{ $mode->value }}]" rows="5" maxlength="3000" required class="adm-input">{{ old("prompts.{$mode->value}", $prompts[$mode->value]) }}</textarea>
+                        <textarea id="f-prompt-{{ $mode->value }}" name="prompts[{{ $mode->value }}]" rows="5" maxlength="{{ \App\Http\Requests\Admin\Assistant\UpdateAssistantPromptsRequest::MAX_LENGTH }}" required class="adm-input">{{ old("prompts.{$mode->value}", $prompts[$mode->value]) }}</textarea>
                         @error("prompts.{$mode->value}") <p class="adm-error">{{ $message }}</p> @enderror
                     </div>
                 @endforeach

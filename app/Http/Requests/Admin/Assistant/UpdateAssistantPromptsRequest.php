@@ -11,6 +11,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateAssistantPromptsRequest extends FormRequest
 {
+    /** Tamanho máximo de cada prompt (instruções gerais e cada situação). */
+    public const MAX_LENGTH = 10000;
+
     public function authorize(): bool
     {
         return $this->user()?->can('manage-settings') ?? false;
@@ -21,10 +24,10 @@ class UpdateAssistantPromptsRequest extends FormRequest
      */
     public function rules(): array
     {
-        $rules = ['prompts.base' => ['required', 'string', 'max:3000']];
+        $rules = ['prompts.base' => ['required', 'string', 'max:'.self::MAX_LENGTH]];
 
         foreach (AssistantMode::cases() as $mode) {
-            $rules["prompts.{$mode->value}"] = ['required', 'string', 'max:3000'];
+            $rules["prompts.{$mode->value}"] = ['required', 'string', 'max:'.self::MAX_LENGTH];
         }
 
         return $rules;

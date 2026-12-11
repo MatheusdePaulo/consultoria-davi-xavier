@@ -125,6 +125,19 @@ class SalesAssistantTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'settings.updated']);
     }
 
+    public function test_long_prompts_up_to_ten_thousand_characters_are_accepted(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $prompts = ['base' => str_repeat('a', 10000), 'close_lead' => 'Feche.', 'welcome' => 'Receba.', 'objection' => 'Contorne.',
+            'late_payment' => 'Cobre.', 'renewal' => 'Renove.', 'review_request' => 'Peça depoimento.'];
+
+        $this->actingAs($owner)->put(route('admin.assistant.prompts.update'), ['prompts' => $prompts])->assertSessionHasNoErrors();
+        $this->assertSame(10000, mb_strlen((string) app(Settings::class)->get('assistant.base')));
+
+        $prompts['base'] = str_repeat('a', 10001);
+        $this->actingAs($owner)->put(route('admin.assistant.prompts.update'), ['prompts' => $prompts])->assertSessionHasErrors('prompts.base');
+    }
+
     /**
      * @return array<string, mixed>
      */
