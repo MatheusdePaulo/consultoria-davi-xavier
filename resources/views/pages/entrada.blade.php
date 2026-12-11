@@ -17,7 +17,7 @@
 
         {{-- ===== FAIXA CINZA CENTRAL — luz suave atrás dos cards ===== --}}
         <div aria-hidden="true"
-             class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1000px] pointer-events-none hidden lg:block
+             class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[440px] lg:w-[1000px] pointer-events-none hidden md:block
                 bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.043)_35%,rgba(255,255,255,0.043)_65%,rgba(255,255,255,0)_100%)]"></div>
 
         {{-- ===== MARCA D'ÁGUA — logo grande na esquerda (tamanho original, cortado pela borda da tela) ===== --}}
@@ -25,7 +25,7 @@
             src="{{ asset('images/logo-grande-desktop.png') }}"
             alt=""
             aria-hidden="true"
-            class="absolute left-0 top-0 h-[1080px] w-auto max-w-none pointer-events-none hidden lg:block"
+            class="absolute left-0 top-0 h-[1080px] w-auto max-w-none pointer-events-none hidden md:block md:opacity-50 lg:opacity-100"
         >
 
         {{-- ===== BLOOM — brilho vermelho na direita ===== --}}
@@ -33,14 +33,14 @@
             src="{{ asset('images/bloom-desktop.png') }}"
             alt=""
             aria-hidden="true"
-            class="absolute right-[-150px] top-1/2 -translate-y-1/2 h-[1080px] w-auto max-w-none brightness-150 pointer-events-none hidden lg:block"
+            class="absolute right-[-150px] top-1/2 -translate-y-1/2 h-[1080px] w-auto max-w-none brightness-150 pointer-events-none hidden md:block md:opacity-15 lg:opacity-100"
         >
 
         {{-- ==========================================================================
              MOBILE (abaixo de 768px) — tela única, SEM rolagem.
              O palco ocupa a altura toda do celular e o script no fim deste bloco
              ajusta o zoom para caber em qualquer tamanho de tela (desenho base: 392×850).
-             Tablet (md) e desktop (lg) usam o bloco "entry-stage" mais abaixo, sem alterações.
+             Tablet (768 a 1023px) usa o bloco "TABLET" logo abaixo e o desktop (lg) usa o bloco "entry-stage", sem alterações.
              ATENÇÃO: os textos dos cards existem nos dois blocos. Se mudar o texto, mude nos dois.
              ========================================================================== --}}
         <div id="m-stage" class="md:hidden relative z-10 flex flex-col items-center w-full h-[100dvh] overflow-hidden">
@@ -208,8 +208,141 @@
             })();
         </script>
 
-        {{-- ===== PALCO TABLET/DESKTOP (md em diante): tudo que precisa caber na tela. No desktop o CSS (.entry-stage) reduz o conjunto conforme a altura da janela ===== --}}
-        <div class="entry-stage relative z-10 hidden md:flex flex-col items-center flex-1 w-full">
+        {{-- ==========================================================================
+             TABLET (768px a 1023px) — o mesmo desenho do desktop (cards horizontais), em tamanho menor.
+             Os cards (780×347, como no desktop) são reduzidos pelo script no fim deste bloco: ~84% no iPad
+             em pé (768px) e até 100% perto de 920px; em tela baixa reduz mais, para caber sem rolagem.
+             ATENÇÃO: os textos dos cards existem nos três blocos (mobile, tablet e desktop). Se mudar o texto, mude nos três.
+             ========================================================================== --}}
+        <div id="t-stage" class="hidden md:flex lg:hidden relative z-10 flex-col items-center flex-1 w-full">
+
+            {{-- Logo --}}
+            <div class="relative z-20 mt-5 mb-6">
+                <img src="{{ asset('images/logo.png') }}" alt="TEAM DXavier" class="h-[82px] w-auto">
+            </div>
+
+            {{-- Cards (area central: fica no meio entre o logo e o rodapé) --}}
+            <div class="relative z-10 flex flex-1 w-full items-center justify-center pt-[47px]">
+                <div id="t-cards" class="relative flex flex-col gap-8 w-[780px] shrink-0">
+
+                    {{-- ==================== CARD 1 — Consultoria ==================== --}}
+                    <div class="relative w-[780px] h-[347px]">
+                        <img src="{{ asset('images/card-desktop.png') }}" alt="" aria-hidden="true"
+                             class="absolute inset-0 w-full h-full pointer-events-none">
+
+                        <div class="t-card absolute left-[23px] top-[54px] w-[734px] h-[239px]">
+                            <span aria-hidden="true" class="card-light"></span>
+
+                            {{-- Foto do Davi: encostada na esquerda e embaixo; a cabeça vaza para cima do card (.entry-photo recorta a base por dentro da borda) --}}
+                            <div class="entry-photo absolute left-[3px] bottom-0 h-[345px]">
+                                <img src="{{ asset('images/davi-com-degrade.png') }}"
+                                     alt="Davi Xavier, fundador da TEAM DXavier"
+                                     class="h-full w-auto object-contain object-bottom">
+                            </div>
+
+                            {{-- Texto + botão --}}
+                            <div class="absolute inset-y-0 left-[354px] right-[26px] flex flex-col pt-[27px] pb-[24px]">
+                                <h2 class="font-poppins font-title text-white text-[28px] leading-[1.5] mb-[15px]">
+                                    <span class="relative inline-block">
+                                        <span aria-hidden="true" class="absolute -left-1 -right-6 inset-y-0 bg-gradient-to-r from-davi-red to-transparent"></span>
+                                        <span class="relative">Conheça a consultoria</span>
+                                    </span>
+                                </h2>
+                                <p class="text-davi-text font-body text-[14.5px] leading-[1.53]">
+                                    Conheça o acompanhamento individual,<br>
+                                    descubra como funciona e o que faz<br>
+                                    parte da sua jornada de evolução.
+                                </p>
+                                <div class="mt-auto self-end">
+                                    <a href="{{ route('landing') }}" class="btn-outline text-lg group w-[198px] h-[48px] px-0 py-0">
+                                        Ver o site
+                                        <span class="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- ==================== CARD 2 — Chatbot IA ==================== --}}
+                    <div class="relative w-[780px] h-[347px]">
+                        <img src="{{ asset('images/card-desktop.png') }}" alt="" aria-hidden="true"
+                             class="absolute inset-0 w-full h-full pointer-events-none">
+
+                        <div class="t-card absolute left-[23px] top-[54px] w-[734px] h-[239px]">
+                            <span aria-hidden="true" class="card-light" style="animation-delay:-2s"></span>
+
+                            {{-- Fundo ambiente (direita, atrás do mascote) --}}
+                            <img src="{{ asset('images/fundo-card2-degrade.png') }}" alt="" aria-hidden="true"
+                                 class="absolute right-0 top-0 h-full w-auto rounded-r-[20px] pointer-events-none">
+
+                            {{-- Texto + botão --}}
+                            <div class="absolute z-10 inset-y-0 left-[33px] w-[440px] flex flex-col pt-[37px] pb-[26px]">
+                                <h2 class="font-poppins font-title text-white text-[28px] leading-[1.5] mb-[6px]">
+                                    <span class="relative inline-block ml-[5px]">
+                                        <span aria-hidden="true" class="absolute -left-1 -right-6 inset-y-0 bg-gradient-to-r from-davi-red to-transparent"></span>
+                                        <span class="relative">Converse com a IA do Davi</span>
+                                    </span>
+                                </h2>
+                                <p class="text-davi-text font-body text-[14.5px] leading-[1.53]">
+                                    Tire suas dúvidas e conte um pouco sobre seus<br>
+                                    objetivos. Assim, o Davi conhece seu momento<br>
+                                    antes de conversar com você.
+                                </p>
+                                <div class="flex items-center gap-3 mt-auto -ml-2">
+                                    <a href="{{ route('chatbot') }}" class="btn-primary text-base group w-[188px] h-[45px] px-0 py-0">
+                                        Iniciar conversa
+                                        <span class="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                                    </a>
+                                    <span class="flex items-center gap-1.5 text-davi-red text-[11.5px] font-normal uppercase">
+                                        <span class="w-2 h-2 rounded-full bg-davi-red inline-block"></span>
+                                        Cerca de 2 min
+                                    </span>
+                                </div>
+                            </div>
+
+                            {{-- Mascote: pés no fundo do card, cabeça vaza para cima --}}
+                            <div class="absolute right-[22px] bottom-[-4px] z-20 h-[337px] flex items-end justify-end pointer-events-none">
+                                <img src="{{ asset('images/mini-xavier.webp') }}"
+                                     alt="Mini Xavier, o assistente virtual do Davi"
+                                     class="h-full w-auto object-contain drop-shadow-2xl">
+                                {{-- Brilho vermelho atrás da cabeça --}}
+                                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-28 rounded-full bg-davi-red/25 blur-3xl pointer-events-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- Rodapé --}}
+            <footer class="relative z-10 w-full px-6 pt-3 pb-[34px] text-center">
+                <p class="text-white/85 text-[11px] leading-[16px] max-w-lg mx-auto">
+                    Suas respostas serão utilizadas conforme nossa<br>
+                    <a href="{{ route('privacy') }}" class="underline hover:text-white transition-colors">Política de Privacidade</a>.
+                </p>
+            </footer>
+        </div>
+        <script>
+            // Tablet: reduz os cards (desenho do desktop, 780×347 cada) para a largura da tela e, em tela baixa, também para a altura.
+            (function () {
+                var cards = document.getElementById('t-cards');
+                if (!cards) return;
+                function fit() {
+                    var w = window.innerWidth;
+                    if (w < 768 || w >= 1024) { cards.style.zoom = ''; return; }
+                    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+                    var byWidth = 0.835 * vw / 768;                 // 768px => 83,5% do tamanho do desktop (como no desenho)
+                    var byHeight = (vh - 280) / (347 * 2 + 32);     // 280 = logo + rodapé + folga; 726 = altura dos 2 cards + espaço
+                    cards.style.zoom = Math.max(0.4, Math.min(1, byWidth, byHeight)).toFixed(4);
+                }
+                fit();
+                window.addEventListener('resize', fit);
+                window.addEventListener('orientationchange', fit);
+            })();
+        </script>
+
+        {{-- ===== PALCO DESKTOP (lg em diante): tudo que precisa caber na tela. O CSS (.entry-stage) reduz o conjunto conforme a altura da janela ===== --}}
+        <div class="entry-stage relative z-10 hidden lg:flex flex-col items-center flex-1 w-full">
 
             {{-- ===== LOGO TOPO ===== --}}
             <div class="relative z-20 mt-6 mb-6 lg:mt-4 lg:mb-0">

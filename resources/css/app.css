@@ -244,3 +244,9 @@ html { scroll-behavior: smooth; }
     -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 48%,rgba(0,0,0,.55) 74%,transparent 100%);
     mask-image:linear-gradient(to bottom,#000 0,#000 48%,rgba(0,0,0,.55) 74%,transparent 100%);
 }
+
+/* ===== ENTRADA — TABLET (768 a 1023px): mesmos ajustes do desktop nos cards do bloco "t-stage" ===== */
+@media (min-width:768px) and (max-width:1023px){
+    .t-card .card-light{inset:0;border-radius:16px;padding:2px}
+    .t-card .entry-photo{clip-path:inset(-600px -600px 4px 3px round 0 0 0 14px)}
+}
