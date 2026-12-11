@@ -23,6 +23,7 @@
         <li><strong>Chat do site (Mini Xavier):</strong> só depois que você concorda, coletamos nome, WhatsApp, objetivo, tipo de atendimento e rotina de treinos, para o Davi entrar em contato e entender o seu momento. Guardamos também a data, o IP e a versão do aceite, como prova do consentimento (LGPD, art. 7º, I).</li>
         <li><strong>Perguntas escritas no chat:</strong> são enviadas ao serviço de inteligência artificial do Google (Gemini) só para gerar a resposta. <strong>Não guardamos a conversa.</strong> Não escreva dados de saúde, documentos ou senhas no chat.</li>
         <li><strong>Contato pelo WhatsApp ou Instagram:</strong> as conversas ficam nesses aplicativos, sob as regras de privacidade da Meta.</li>
+        <li><strong>Apoio para responder mensagens:</strong> para escrever respostas, o Davi pode enviar trechos de uma conversa ao Gemini (Google), junto com o seu primeiro nome e dados do atendimento, como a etapa da conversa ou parcelas em aberto. Nunca enviamos telefone, e-mail ou documentos, e o trecho não fica guardado no sistema.</li>
         <li><strong>Alunos:</strong> dados de cadastro, plano e pagamentos, para prestar o acompanhamento contratado e cumprir obrigações legais e fiscais (art. 7º, II e V).</li>
         <li><strong>Fotos de antes/depois e depoimentos:</strong> só são publicados com a sua autorização por escrito. As fotos ficam guardadas em área privada, sem dados de localização. Você pode retirar a autorização quando quiser, e elas saem do site.</li>
         <li><strong>Pedidos sobre seus dados:</strong> nome e contato informados na página de exclusão de dados, para atender e comprovar o atendimento do pedido.</li>
@@ -33,7 +34,7 @@
     <p>O site usa apenas cookies necessários para funcionar e para proteger os formulários. Não usamos cookies de publicidade nem de rastreamento. As fontes de texto são carregadas do Google Fonts, que recebe o seu IP ao carregar a página.</p>
 
     <h2>4. Com quem compartilhamos</h2>
-    <p>Não vendemos nem alugamos seus dados. Eles passam apenas pelos serviços necessários para o site e o atendimento funcionarem: a hospedagem do site (Hostinger), o Google (inteligência artificial do chat e fontes) e a Meta (WhatsApp e Instagram). Alguns desses serviços podem tratar dados fora do Brasil, com as garantias previstas na LGPD (art. 33).</p>
+    <p>Não vendemos nem alugamos seus dados. Eles passam apenas pelos serviços necessários para o site e o atendimento funcionarem: a hospedagem do site (Hostinger), o Google (inteligência artificial do chat e do apoio às respostas, e fontes) e a Meta (WhatsApp e Instagram). Alguns desses serviços podem tratar dados fora do Brasil, com as garantias previstas na LGPD (art. 33).</p>
 
     <h2>5. Por quanto tempo guardamos</h2>
     <p>Pelo tempo necessário para a finalidade de cada dado. Dados de alunos e pagamentos são mantidos pelo prazo exigido pela legislação fiscal. Registros de acesso, pelo prazo do Marco Civil da Internet. Fora desses casos, você pode pedir a exclusão a qualquer momento.</p>

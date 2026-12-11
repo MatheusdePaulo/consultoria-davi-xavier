@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\Assistant\SalesAssistantController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -99,6 +100,11 @@ Route::prefix('painel')->name('admin.')->group(function () {
         Route::put('automacao/mensagens', [AutomationController::class, 'updateTemplates'])->name('automation.templates.update');
         Route::post('automacao/importar', [MetricsImportController::class, 'store'])->name('automation.import.store');
         Route::put('automacao/importar', [MetricsImportController::class, 'update'])->name('automation.import.update');
+
+        // Assistente de vendas (IA sugere mensagens de WhatsApp). Prompts: só o dono (validado no request).
+        Route::get('assistente', [SalesAssistantController::class, 'show'])->name('assistant.show');
+        Route::post('assistente', [SalesAssistantController::class, 'suggest'])->middleware('throttle:sales-assistant')->name('assistant.suggest');
+        Route::put('assistente/prompts', [SalesAssistantController::class, 'updatePrompts'])->name('assistant.prompts.update');
 
         Route::get('conta', [AccountController::class, 'edit'])->name('account.edit');
         Route::put('conta/senha', [AccountController::class, 'update'])->name('account.update');

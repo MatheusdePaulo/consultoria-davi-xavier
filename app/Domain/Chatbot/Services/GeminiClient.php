@@ -21,8 +21,9 @@ class GeminiClient
 
     /**
      * @param  list<array{role: 'user'|'model', text: string}>  $messages
+     * @param  int  $maxOutputTokens  inclui o "raciocínio" do modelo (ver generationConfig)
      */
-    public function reply(string $systemInstruction, array $messages): ?string
+    public function reply(string $systemInstruction, array $messages, int $maxOutputTokens = 1024, float $temperature = 0.4): ?string
     {
         if (! $this->isConfigured()) {
             return null;
@@ -38,7 +39,7 @@ class GeminiClient
                         'role' => $message['role'],
                         'parts' => [['text' => $message['text']]],
                     ], $messages),
-                    'generationConfig' => $this->generationConfig(),
+                    'generationConfig' => $this->generationConfig($maxOutputTokens, $temperature),
                 ]);
         } catch (ConnectionException $exception) {
             Log::warning('Mini Xavier: Gemini fora do ar', ['error' => $exception->getMessage()]);
@@ -69,9 +70,9 @@ class GeminiClient
      *
      * @return array<string, mixed>
      */
-    private function generationConfig(): array
+    private function generationConfig(int $maxOutputTokens, float $temperature): array
     {
-        $config = ['temperature' => 0.4, 'maxOutputTokens' => 1024];
+        $config = ['temperature' => $temperature, 'maxOutputTokens' => $maxOutputTokens];
         $thinkingLevel = config('services.gemini.thinking_level');
 
         if (filled($thinkingLevel)) {

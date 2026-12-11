@@ -76,6 +76,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('chat-lead', fn (Request $request): Limit => Limit::perHour(5)->by($request->ip()));
         RateLimiter::for('data-request', fn (Request $request): Limit => Limit::perHour(5)->by($request->ip()));
+        // Assistente de vendas do painel: cada pedido gasta cota do Gemini (gratuito tem limite por minuto e por dia).
+        RateLimiter::for('sales-assistant', fn (Request $request): array => [
+            Limit::perMinute(6)->by('assistant:'.$request->user()?->id),
+            Limit::perDay(200)->by('assistant:'.$request->user()?->id),
+        ]);
     }
 
     /**
