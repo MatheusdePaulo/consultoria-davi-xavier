@@ -7,7 +7,7 @@
     <h1 class="adm-title mt-2 mb-6">{{ $user->exists ? 'Editar '.$user->name : 'Novo usuário' }}</h1>
 
     <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}"
-          class="adm-card flex max-w-2xl flex-col gap-4">
+          class="adm-card flex max-w-4xl flex-col gap-4">
         @csrf
         @if ($user->exists)
             @method('PUT')

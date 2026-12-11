@@ -25,6 +25,9 @@ class UpdateTemplatesRequest extends FormRequest
             'automation.fup_template_1' => ['required', 'string', 'max:600'],
             'automation.fup_template_2' => ['required', 'string', 'max:600'],
             'automation.fup_template_3' => ['required', 'string', 'max:600'],
+            'automation.renewal_template' => ['sometimes', 'required', 'string', 'max:600'],
+            'automation.payment_reminder_template' => ['sometimes', 'required', 'string', 'max:600'],
+            'automation.review_request_template' => ['sometimes', 'required', 'string', 'max:600'],
         ];
     }
 
@@ -38,6 +41,9 @@ class UpdateTemplatesRequest extends FormRequest
             'automation.fup_template_1' => 'FUP 1',
             'automation.fup_template_2' => 'FUP 2',
             'automation.fup_template_3' => 'FUP 3',
+            'automation.renewal_template' => 'renovação',
+            'automation.payment_reminder_template' => 'lembrete de parcela',
+            'automation.review_request_template' => 'pedido de avaliação',
         ];
     }
 

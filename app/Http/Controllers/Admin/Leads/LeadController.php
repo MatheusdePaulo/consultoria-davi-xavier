@@ -79,7 +79,7 @@ class LeadController extends Controller
     {
         Gate::authorize('view', $lead);
 
-        $lead->load(['events' => fn ($query) => $query->with('user:id,name')->orderByDesc('occurred_at')->orderByDesc('id'), 'owner:id,name']);
+        $lead->load(['events' => fn ($query) => $query->with('user:id,name')->orderByDesc('occurred_at')->orderByDesc('id'), 'owner:id,name', 'student:id,lead_id']);
 
         if ($request->user()->can('access-finance')) {
             $lead->load(['sales' => fn ($query) => $query->orderByDesc('sold_on')]);

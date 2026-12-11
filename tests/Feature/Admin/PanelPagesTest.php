@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Domain\Students\Models\Plan;
+use App\Domain\Students\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,7 +26,29 @@ class PanelPagesTest extends TestCase
         $this->get(route('admin.leads.index'))->assertOk()->assertSee('Leads & FUP');
         $this->get(route('admin.leads.create'))->assertOk()->assertSee('Etapa inicial');
         $this->get(route('admin.daily-entries.edit'))->assertOk()->assertSee('Faturamento de caixa');
-        $this->get(route('admin.automation.edit'))->assertOk()->assertSee('Importar planilha antiga');
+        $this->get(route('admin.automation.edit'))->assertOk()->assertSee('Importar planilha antiga')->assertSee('Pedido de avaliação');
+        $this->get(route('admin.settings.edit'))->assertOk()->assertSee('Termo de autorização de imagem');
+        $this->get(route('admin.students.index'))->assertOk()->assertSee('Renovações')->assertSee('Em atraso');
+        $this->get(route('admin.students.create'))->assertOk()->assertSee('Novo aluno');
+        $this->get(route('admin.plans.index'))->assertOk()->assertSee('Novo plano');
+        $this->get(route('admin.results.index'))->assertOk()->assertSee('Novo antes/depois');
+        $this->get(route('admin.results.create'))->assertOk()->assertSee('Salvar rascunho');
+        $this->get(route('admin.marketing.index'))->assertOk()->assertSee('Leads do mês por origem');
+        $this->get(route('admin.marketing.create'))->assertOk()->assertSee('Adicionar ao calendário');
+        $this->get(route('admin.reviews.index'))->assertOk()->assertSee('Nota média');
+        $this->get(route('admin.reviews.create'))->assertOk()->assertSee('autorizou publicar');
+        $this->get(route('admin.chatbot.edit'))->assertOk()->assertSee('O que a IA sabe sobre a consultoria');
+        $this->get(route('admin.site.edit'))->assertOk()->assertSee('WhatsApp dos botões');
+    }
+
+    public function test_student_pages_render_for_both_profiles(): void
+    {
+        $student = Student::factory()->create();
+        Plan::factory()->create();
+
+        $this->actingAs(User::factory()->owner()->create())->get(route('admin.students.show', $student))->assertOk()->assertSee('Abrir período');
+        $this->actingAs(User::factory()->create())->get(route('admin.students.show', $student))->assertOk()->assertDontSee('Abrir período')->assertDontSee('Em atraso');
+        $this->actingAs(User::factory()->create())->get(route('admin.plans.index'))->assertForbidden();
     }
 
     public function test_assistant_does_not_see_the_administration_menu(): void
@@ -35,6 +59,8 @@ class PanelPagesTest extends TestCase
             ->assertDontSee('Administração')
             ->assertDontSee(route('admin.settings.edit'))
             ->assertDontSee(route('admin.automation.edit'))
+            ->assertDontSee(route('admin.chatbot.edit'))
+            ->assertDontSee(route('admin.site.edit'))
             ->assertDontSee('Fat. Caixa');
     }
 }

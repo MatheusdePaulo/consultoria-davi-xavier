@@ -49,7 +49,7 @@
     {{-- Indicadores (compilado) --}}
     <div class="adm-card mt-4">
         <h2 class="adm-subtitle">Indicadores</h2>
-        <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
+        <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
             @foreach (array_filter([
                 ['Vendas total', (string) $indicators->salesTotal, (string) $previousIndicators->salesTotal],
                 ['Taxa de resposta', Indicators::percent($indicators->responseRate), Indicators::percent($previousIndicators->responseRate)],
@@ -168,7 +168,7 @@
         </table>
     </div>
 
-    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    <div class="mt-4 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <div class="adm-card">
             <div class="flex items-center justify-between gap-3">
                 <h2 class="adm-subtitle">FUP para hoje ou atrasado</h2>
@@ -186,8 +186,32 @@
             </ul>
         </div>
 
+        <div class="adm-card">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="adm-subtitle">Alunos</h2>
+                <a href="{{ route('admin.students.index', ['view' => 'renewals']) }}" class="text-sm text-davi-red hover:underline">Renovações</a>
+            </div>
+            <p class="adm-muted mt-1">
+                {{ $activeStudents }} ativo(s)
+                @if ($overduePayments > 0)
+                    · <a href="{{ route('admin.students.index', ['view' => 'overdue']) }}" class="text-amber-300 hover:underline">{{ $overduePayments }} parcela(s) em atraso</a>
+                @endif
+            </p>
+            <ul class="mt-2 flex flex-col divide-y divide-white/5">
+                @forelse ($renewals as $student)
+                    @php $days = $student->currentMembership->daysLeft(); @endphp
+                    <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <a href="{{ route('admin.students.show', $student) }}" class="truncate text-white hover:underline">{{ $student->name }}</a>
+                        <span @class(['shrink-0 text-xs', 'text-red-300' => $days < 0, 'text-amber-300' => $days >= 0])>{{ $days < 0 ? 'venceu '.$student->currentMembership->ends_on->format('d/m') : 'vence '.$student->currentMembership->ends_on->format('d/m') }}</span>
+                    </li>
+                @empty
+                    <li class="py-2.5 adm-muted">Nenhuma renovação nos próximos dias.</li>
+                @endforelse
+            </ul>
+        </div>
+
         @can('view-audit-log')
-            <div class="adm-card">
+            <div class="adm-card lg:col-span-2 2xl:col-span-1">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="adm-subtitle">Atividade recente</h2>
                     <a href="{{ route('admin.audit.index') }}" class="text-sm text-davi-red hover:underline">Ver tudo</a>

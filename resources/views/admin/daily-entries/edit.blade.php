@@ -40,7 +40,7 @@
             @if ($canSeeMoney)
                 <x-admin.field name="cash_revenue" label="Faturamento de caixa do dia (R$)" inputmode="decimal" placeholder="0,00"
                                :value="$entry && $entry->cash_revenue_cents ? number_format($entry->cash_revenue_cents / 100, 2, ',', '.') : ''"
-                               hint="Dinheiro que efetivamente entrou hoje (inclusive parcelas de vendas antigas)." />
+                               hint="Só outros recebimentos: parcelas marcadas como pagas em Alunos já entram sozinhas no caixa." />
             @endif
             <div>
                 <label for="f-notes" class="adm-label">Observações</label>

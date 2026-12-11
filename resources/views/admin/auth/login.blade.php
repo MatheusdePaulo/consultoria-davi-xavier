@@ -25,7 +25,7 @@
                     <x-admin.field name="password" label="Senha" type="password" autocomplete="current-password" required />
 
                     <label class="flex items-center gap-2 text-sm text-davi-text">
-                        <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-white/20 bg-white/5 accent-davi-red">
+                        <input type="checkbox" name="remember" value="1" @checked(! session()->hasOldInput() || old('remember')) class="h-4 w-4 rounded border-white/20 bg-white/5 accent-davi-red">
                         Manter conectado neste aparelho
                     </label>
 

@@ -51,8 +51,11 @@ class UpdateSettingsRequest extends FormRequest
             'compliance.results_disclaimer' => ['required', 'string', 'max:500'],
             'compliance.testimonials_disclaimer' => ['required', 'string', 'max:500'],
             'compliance.chatbot_disclaimer' => ['required', 'string', 'max:500'],
+            'compliance.image_authorization_term' => ['sometimes', 'required', 'string', 'max:3000'],
             'compliance.forbidden_words' => ['array', 'max:100'],
             'compliance.forbidden_words.*' => ['string', 'max:60'],
+
+            'students.renewal_notice_days' => ['sometimes', 'required', 'integer', 'min:1', 'max:120'],
 
             'metrics.week_ranges' => ['required', 'string', 'max:60', function (string $attribute, mixed $value, Closure $fail): void {
                 try {
@@ -77,6 +80,10 @@ class UpdateSettingsRequest extends FormRequest
             'compliance.results_disclaimer' => 'aviso de resultados',
             'compliance.testimonials_disclaimer' => 'aviso de depoimentos',
             'compliance.chatbot_disclaimer' => 'aviso do chatbot',
+            'compliance.image_authorization_term' => 'termo de autorização de imagem',
+            'students.renewal_notice_days' => 'aviso de renovação',
+            'students.renewal_notice_days' => ['sometimes', 'required', 'integer', 'min:1', 'max:120'],
+
             'metrics.week_ranges' => 'semanas do mês',
         ];
     }
@@ -94,6 +101,10 @@ class UpdateSettingsRequest extends FormRequest
             foreach ($fields as $field => $value) {
                 $settings["{$group}.{$field}"] = $value ?? '';
             }
+        }
+
+        if (isset($settings['students.renewal_notice_days'])) {
+            $settings['students.renewal_notice_days'] = (int) $settings['students.renewal_notice_days'];
         }
 
         return $settings;

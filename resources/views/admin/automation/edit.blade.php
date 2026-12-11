@@ -35,11 +35,11 @@
         {{-- Mensagens-modelo --}}
         <section class="adm-card">
             <h2 class="adm-subtitle">Mensagens-modelo (WhatsApp)</h2>
-            <p class="adm-muted mt-1">Use <code class="text-white">{nome}</code> para o primeiro nome do lead. Evite prometer resultado e a palavra "treino".</p>
+            <p class="adm-muted mt-1">Use <code class="text-white">{nome}</code> para o primeiro nome do lead ou aluno. Evite prometer resultado e a palavra "treino".</p>
             <form method="POST" action="{{ route('admin.automation.templates.update') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
                 @csrf
                 @method('PUT')
-                @foreach (['welcome_template' => 'Boas-vindas', 'fup_template_1' => 'FUP 1', 'fup_template_2' => 'FUP 2', 'fup_template_3' => 'FUP 3'] as $field => $label)
+                @foreach (['welcome_template' => 'Boas-vindas', 'fup_template_1' => 'FUP 1', 'fup_template_2' => 'FUP 2', 'fup_template_3' => 'FUP 3', 'renewal_template' => 'Renovação (aluno)', 'payment_reminder_template' => 'Lembrete de parcela (aluno)', 'review_request_template' => 'Pedido de avaliação (aluno)'] as $field => $label)
                     <div>
                         <label for="f-{{ $field }}" class="adm-label">{{ $label }}</label>
                         <textarea id="f-{{ $field }}" name="automation[{{ $field }}]" rows="3" maxlength="600" required class="adm-input">{{ old("automation.$field", $settings["automation.$field"]) }}</textarea>

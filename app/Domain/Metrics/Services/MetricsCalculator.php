@@ -14,6 +14,7 @@ use App\Domain\Metrics\Models\DailyEntry;
 use App\Domain\Metrics\Support\Indicators;
 use App\Domain\Metrics\Support\MetricsCache;
 use App\Domain\Metrics\Support\MonthReport;
+use App\Domain\Students\Models\Payment;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,8 @@ use Illuminate\Support\Facades\DB;
  * Calcula todos os indicadores da antiga planilha a partir dos dados do sistema:
  *   - eventos de mudança de etapa dos leads (boas-vindas, respostas, agendado, realizado, no-show);
  *   - vendas (vendas novas, vendas FUP e Fat. Bruto);
- *   - registro do dia (boas-vindas/respostas fora do CRM, Fat. Caixa e o histórico importado).
+ *   - parcelas pagas dos alunos (Fat. Caixa, no dia do pagamento);
+ *   - registro do dia (boas-vindas/respostas fora do CRM, outros recebimentos de caixa e o histórico importado).
  */
 class MetricsCalculator
 {
@@ -84,6 +86,7 @@ class MetricsCalculator
 
         $this->addStageEvents($days, $first, $last);
         $this->addSales($days, $first, $last);
+        $this->addStudentPayments($days, $first, $last);
         $this->addDailyEntries($days, $first, $last);
 
         return $days;
@@ -125,6 +128,24 @@ class MetricsCalculator
             $metric = $row->type === SaleType::FollowUp->value ? Metric::SalesFollowUp : Metric::SalesNew;
             $days[$row->day][$metric->value] += (int) $row->total;
             $days[$row->day][Metric::GrossRevenue->value] += (int) $row->amount;
+        }
+    }
+
+    /**
+     * @param  array<string, array<string, int>>  $days
+     */
+    private function addStudentPayments(array &$days, CarbonImmutable $first, CarbonImmutable $last): void
+    {
+        $rows = Payment::query()
+            ->selectRaw('DATE(paid_on) as day, SUM(amount_cents) as amount')
+            ->whereNotNull('paid_on')
+            ->whereBetween('paid_on', [$first->startOfDay(), $last->endOfDay()])
+            ->groupBy(DB::raw('DATE(paid_on)'))
+            ->toBase()
+            ->get();
+
+        foreach ($rows as $row) {
+            $days[$row->day][Metric::CashRevenue->value] += (int) $row->amount;
         }
     }
 

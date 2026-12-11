@@ -18,16 +18,17 @@
         ['label' => 'Leads & FUP', 'route' => 'admin.leads.index', 'match' => 'admin.leads.*', 'icon' => 'M16 11a4 4 0 1 0-8 0M3 20a7 7 0 0 1 18 0'],
         ['label' => 'Registro do dia', 'route' => 'admin.daily-entries.edit', 'match' => 'admin.daily-entries.*', 'icon' => 'M7 3v3m10-3v3M4 9h16M5 5h14v15H5z'],
         ['label' => 'Automação', 'route' => 'admin.automation.edit', 'match' => 'admin.automation.*', 'can' => 'manage-settings', 'icon' => 'M13 3 4 14h7l-1 7 9-11h-7l1-7Z'],
-        ['label' => 'Alunos', 'soon' => 'Fase 3', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0'],
-        ['label' => 'Resultados', 'soon' => 'Fase 4', 'icon' => 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],
-        ['label' => 'Marketing', 'soon' => 'Fase 5', 'icon' => 'M3 11v2l13 5V6L3 11Zm13-5 4-2v16l-4-2'],
-        ['label' => 'Avaliações', 'soon' => 'Fase 5', 'icon' => 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z'],
-        ['label' => 'Chatbot', 'soon' => 'Fase 6', 'icon' => 'M4 5h16v11H8l-4 4V5Z'],
-        ['label' => 'Conteúdo do site', 'soon' => 'Fase 6', 'icon' => 'M4 4h16v16H4zM4 9h16M9 9v11'],
+        ['label' => 'Alunos', 'route' => 'admin.students.index', 'match' => 'admin.students.*', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0'],
+        ['label' => 'Resultados', 'route' => 'admin.results.index', 'match' => 'admin.results.*', 'icon' => 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],
+        ['label' => 'Marketing', 'route' => 'admin.marketing.index', 'match' => 'admin.marketing.*', 'icon' => 'M3 11v2l13 5V6L3 11Zm13-5 4-2v16l-4-2'],
+        ['label' => 'Avaliações', 'route' => 'admin.reviews.index', 'match' => 'admin.reviews.*', 'icon' => 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z'],
+        ['label' => 'Chatbot', 'route' => 'admin.chatbot.edit', 'match' => 'admin.chatbot.*', 'can' => 'manage-settings', 'icon' => 'M4 5h16v11H8l-4 4V5Z'],
+        ['label' => 'Conteúdo do site', 'route' => 'admin.site.edit', 'match' => 'admin.site.*', 'can' => 'manage-settings', 'icon' => 'M4 4h16v16H4zM4 9h16M9 9v11'],
     ];
     $ownerNavigation = [
         ['label' => 'Usuários', 'route' => 'admin.users.index', 'match' => 'admin.users.*', 'can' => 'viewAny', 'arg' => \App\Models\User::class, 'icon' => 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.7'],
         ['label' => 'Configurações', 'route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'can' => 'manage-settings', 'icon' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z'],
+        ['label' => 'Pedidos LGPD', 'route' => 'admin.privacy.index', 'match' => 'admin.privacy.*', 'can' => 'handle-data-requests', 'badge' => $user->isOwner() ? \App\Domain\Privacy\Models\DataRequest::query()->open()->count() : 0, 'icon' => 'M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Zm-3 9 2 2 4-4'],
         ['label' => 'Auditoria', 'route' => 'admin.audit.index', 'match' => 'admin.audit.*', 'can' => 'view-audit-log', 'icon' => 'M9 4h6l1 2h3v15H5V6h3l1-2Zm-1 9 3 3 5-6'],
     ];
 @endphp
@@ -70,6 +71,9 @@
                         <x-admin.nav-link :href="route($item['route'])" :active="request()->routeIs($item['match'])">
                             <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $item['icon'] }}"/></svg>
                             {{ $item['label'] }}
+                            @if ($item['badge'] ?? 0)
+                                <span class="ml-auto rounded-full bg-davi-red px-2 py-0.5 text-[11px] font-bold text-white" title="Pedidos em aberto">{{ $item['badge'] }}</span>
+                            @endif
                         </x-admin.nav-link>
                     @endcan
                 @endforeach
@@ -94,8 +98,9 @@
         </div>
     </aside>
 
+    {{-- Largura fluida: no desktop o conteúdo ocupa a tela toda (limite só em monitores muito largos). --}}
     <main class="lg:pl-72">
-        <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+        <div class="mx-auto w-full max-w-[2000px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-8 2xl:px-12">
             <x-admin.flash />
             @yield('content')
         </div>

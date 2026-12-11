@@ -8,11 +8,23 @@ use App\Http\Controllers\Admin\Leads\LeadController;
 use App\Http\Controllers\Admin\Leads\LeadNoteController;
 use App\Http\Controllers\Admin\Leads\LeadSaleController;
 use App\Http\Controllers\Admin\Leads\LeadStageController;
+use App\Http\Controllers\Admin\Marketing\MarketingPostController;
+use App\Http\Controllers\Admin\Marketing\ReviewController;
+use App\Http\Controllers\Admin\Marketing\ReviewStatusController;
 use App\Http\Controllers\Admin\Metrics\AutomationController;
 use App\Http\Controllers\Admin\Metrics\DailyEntryController;
 use App\Http\Controllers\Admin\Metrics\MetricsExportController;
 use App\Http\Controllers\Admin\Metrics\MetricsImportController;
+use App\Http\Controllers\Admin\Privacy\DataRequestController;
+use App\Http\Controllers\Admin\Results\ResultAuthorizationController;
+use App\Http\Controllers\Admin\Results\ResultController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\Site\ChatbotController;
+use App\Http\Controllers\Admin\Site\SiteContentController;
+use App\Http\Controllers\Admin\Students\MembershipController;
+use App\Http\Controllers\Admin\Students\PaymentController;
+use App\Http\Controllers\Admin\Students\PlanController;
+use App\Http\Controllers\Admin\Students\StudentController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +39,8 @@ Route::prefix('painel')->name('admin.')->group(function () {
         Route::post('entrar', [LoginController::class, 'store'])->name('login.store');
     });
 
-    Route::middleware(['auth', 'active'])->group(function () {
+    // auth.session: trocar a senha derruba as outras sessões e os "manter conectado" de outros aparelhos.
+    Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         Route::post('sair', [LoginController::class, 'destroy'])->name('logout');
 
         Route::get('/', DashboardController::class)->name('dashboard');
@@ -45,6 +58,40 @@ Route::prefix('painel')->name('admin.')->group(function () {
             ->where('date', '\d{4}-\d{2}-\d{2}')
             ->name('daily-entries.update');
         Route::get('relatorio.{format}', MetricsExportController::class)->name('reports.month');
+
+        // Alunos, pagamentos e renovações
+        Route::resource('alunos', StudentController::class)->parameters(['alunos' => 'student'])->names('students');
+        Route::post('alunos/{student}/periodos', [MembershipController::class, 'store'])->name('students.memberships.store');
+        Route::post('parcelas/{payment}/baixa', [PaymentController::class, 'store'])->name('payments.receive');
+        Route::delete('parcelas/{payment}/baixa', [PaymentController::class, 'destroy'])->name('payments.revert');
+        Route::resource('planos', PlanController::class)->only(['index', 'store', 'update'])->parameters(['planos' => 'plan'])->names('plans');
+
+        // Resultados (antes/depois)
+        Route::resource('resultados', ResultController::class)->parameters(['resultados' => 'result'])->names('results');
+        Route::get('resultados/{result}/arquivo/{file}', [ResultController::class, 'file'])
+            ->whereIn('file', ['antes', 'depois', 'termo'])
+            ->name('results.file');
+        Route::get('resultados/{result}/termo', [ResultController::class, 'term'])->name('results.term');
+        Route::post('resultados/{result}/autorizacao', [ResultAuthorizationController::class, 'store'])->name('results.authorization.store');
+        Route::delete('resultados/{result}/autorizacao', [ResultAuthorizationController::class, 'destroy'])->name('results.authorization.destroy');
+        Route::put('resultados/{result}/situacao', [ResultAuthorizationController::class, 'update'])->name('results.status.update');
+
+        // Marketing e avaliações
+        Route::resource('marketing', MarketingPostController::class)->except('show')->parameters(['marketing' => 'post'])->names('marketing');
+        Route::resource('avaliacoes', ReviewController::class)->except('show')->parameters(['avaliacoes' => 'review'])->names('reviews');
+        Route::put('avaliacoes/{review}/situacao', [ReviewStatusController::class, 'update'])->name('reviews.status.update');
+
+        // Pedidos LGPD (site → painel)
+        Route::get('pedidos-lgpd', [DataRequestController::class, 'index'])->name('privacy.index');
+        Route::get('pedidos-lgpd/{dataRequest}', [DataRequestController::class, 'show'])->name('privacy.show');
+        Route::put('pedidos-lgpd/{dataRequest}', [DataRequestController::class, 'update'])->name('privacy.update');
+
+        // Chatbot e conteúdo do site
+        Route::get('chatbot', [ChatbotController::class, 'edit'])->name('chatbot.edit');
+        Route::put('chatbot', [ChatbotController::class, 'update'])->name('chatbot.update');
+        Route::post('chatbot/teste', [ChatbotController::class, 'test'])->middleware('throttle:chat')->name('chatbot.test');
+        Route::get('conteudo-do-site', [SiteContentController::class, 'edit'])->name('site.edit');
+        Route::put('conteudo-do-site', [SiteContentController::class, 'update'])->name('site.update');
 
         Route::get('automacao', [AutomationController::class, 'edit'])->name('automation.edit');
         Route::put('automacao/metas', [AutomationController::class, 'updateGoals'])->name('automation.goals.update');

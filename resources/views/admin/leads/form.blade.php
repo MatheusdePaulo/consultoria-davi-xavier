@@ -6,13 +6,13 @@
     <a href="{{ $lead->exists ? route('admin.leads.show', $lead) : route('admin.leads.index') }}" class="text-sm text-davi-silver hover:text-white">← {{ $lead->exists ? $lead->name : 'Leads' }}</a>
     <h1 class="adm-title mt-2 mb-6">{{ $lead->exists ? 'Editar lead' : 'Novo lead' }}</h1>
 
-    <form method="POST" action="{{ $lead->exists ? route('admin.leads.update', $lead) : route('admin.leads.store') }}" class="flex max-w-3xl flex-col gap-4">
+    <form method="POST" action="{{ $lead->exists ? route('admin.leads.update', $lead) : route('admin.leads.store') }}" class="grid gap-4 xl:grid-cols-2">
         @csrf
         @if ($lead->exists)
             @method('PUT')
         @endif
 
-        <section class="adm-card grid gap-4 sm:grid-cols-2">
+        <section class="adm-card grid content-start gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2"><x-admin.field name="name" label="Nome" :value="$lead->name" required /></div>
             <x-admin.field name="phone" label="WhatsApp" type="tel" :value="$lead->phone" placeholder="(85) 99999-0000" />
             <x-admin.field name="instagram" label="Instagram" :value="$lead->instagram" placeholder="@perfil" />
@@ -51,7 +51,7 @@
             </div>
         </section>
 
-        <section class="adm-card grid gap-4 sm:grid-cols-2">
+        <section class="adm-card grid content-start gap-4 sm:grid-cols-2">
             <x-admin.field name="next_step" label="Próximo passo" :value="$lead->next_step" placeholder="Ex.: marcar call de fechamento" />
             <x-admin.field name="next_followup_at" label="Próximo follow-up" type="date" :value="$lead->next_followup_at?->format('Y-m-d')" class="[color-scheme:dark]" />
             <x-admin.field name="objection" label="Objeção" :value="$lead->objection" placeholder="Ex.: insegurança, preço, tempo" />
@@ -74,7 +74,7 @@
             </div>
         </section>
 
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-3 xl:col-span-2">
             <button type="submit" class="adm-btn">{{ $lead->exists ? 'Salvar alterações' : 'Cadastrar lead' }}</button>
             <a href="{{ $lead->exists ? route('admin.leads.show', $lead) : route('admin.leads.index') }}" class="adm-btn-ghost">Cancelar</a>
         </div>

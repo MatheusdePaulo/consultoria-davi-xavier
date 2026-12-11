@@ -18,7 +18,7 @@ class Settings
      *
      * @var list<string>
      */
-    private const EDITABLE_GROUPS = ['company', 'compliance', 'automation', 'metrics'];
+    private const EDITABLE_GROUPS = ['company', 'compliance', 'automation', 'chatbot', 'site', 'students', 'metrics'];
 
     public function get(string $key, mixed $default = null): mixed
     {

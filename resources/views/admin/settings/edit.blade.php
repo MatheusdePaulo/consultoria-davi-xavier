@@ -55,6 +55,21 @@
         </section>
 
         <section class="adm-card">
+            <h2 class="adm-subtitle">Termo de autorização de imagem</h2>
+            <p class="adm-muted mt-1 mb-4">Impresso em Resultados → antes/depois. <code class="text-white">{nome}</code> vira o nome do aluno. Peça para um advogado revisar antes de usar.</p>
+            <label for="f-image-term" class="sr-only">Termo de autorização de imagem</label>
+            <textarea id="f-image-term" name="compliance[image_authorization_term]" rows="7" maxlength="3000" required class="adm-input">{{ old('compliance.image_authorization_term', $settings['compliance.image_authorization_term']) }}</textarea>
+            @error('compliance.image_authorization_term') <p class="adm-error">{{ $message }}</p> @enderror
+        </section>
+
+        <section class="adm-card">
+            <h2 class="adm-subtitle">Alunos</h2>
+            <p class="adm-muted mt-1 mb-4">Quando o aluno passa a aparecer em "Renovações".</p>
+            <x-admin.field name="students[renewal_notice_days]" label="Avisar quantos dias antes do fim do período" type="number" min="1" max="120" inputmode="numeric"
+                           :value="$settings['students.renewal_notice_days']" required />
+        </section>
+
+        <section class="adm-card">
             <h2 class="adm-subtitle">Métricas</h2>
             <p class="adm-muted mt-1 mb-4">Como o mês é dividido em semanas nos relatórios (igual à planilha).</p>
             <x-admin.field name="metrics[week_ranges]" label="Semanas do mês" :value="$settings['metrics.week_ranges']" required

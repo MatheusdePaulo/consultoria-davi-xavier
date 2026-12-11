@@ -24,6 +24,26 @@ enum AuditEvent: string
     case GoalsUpdated = 'goals.updated';
     case MetricsImported = 'metrics.imported';
     case MetricsExported = 'metrics.exported';
+    case StudentCreated = 'student.created';
+    case StudentUpdated = 'student.updated';
+    case StudentDeleted = 'student.deleted';
+    case MembershipStarted = 'membership.started';
+    case PaymentReceived = 'payment.received';
+    case PaymentReverted = 'payment.reverted';
+    case PlanSaved = 'plan.saved';
+    case ResultCreated = 'result.created';
+    case ResultUpdated = 'result.updated';
+    case ResultAuthorized = 'result.authorized';
+    case ResultAuthorizationRevoked = 'result.revoked';
+    case ResultStatusChanged = 'result.status_changed';
+    case ResultDeleted = 'result.deleted';
+    case PostSaved = 'post.saved';
+    case PostDeleted = 'post.deleted';
+    case ReviewSaved = 'review.saved';
+    case ReviewStatusChanged = 'review.status_changed';
+    case ReviewDeleted = 'review.deleted';
+    case DataRequestReceived = 'data_request.received';
+    case DataRequestResolved = 'data_request.resolved';
 
     public function label(): string
     {
@@ -44,6 +64,26 @@ enum AuditEvent: string
             self::GoalsUpdated => 'Alterou metas do mês',
             self::MetricsImported => 'Importou planilha antiga',
             self::MetricsExported => 'Exportou relatório do mês',
+            self::StudentCreated => 'Cadastrou aluno',
+            self::StudentUpdated => 'Alterou aluno',
+            self::StudentDeleted => 'Excluiu aluno',
+            self::MembershipStarted => 'Abriu período do aluno',
+            self::PaymentReceived => 'Deu baixa em parcela',
+            self::PaymentReverted => 'Desfez baixa de parcela',
+            self::PlanSaved => 'Salvou plano',
+            self::ResultCreated => 'Cadastrou antes/depois',
+            self::ResultUpdated => 'Alterou antes/depois',
+            self::ResultAuthorized => 'Registrou autorização de imagem',
+            self::ResultAuthorizationRevoked => 'Registrou revogação de imagem',
+            self::ResultStatusChanged => 'Mudou situação do antes/depois',
+            self::ResultDeleted => 'Excluiu antes/depois',
+            self::PostSaved => 'Salvou post do calendário',
+            self::PostDeleted => 'Excluiu post do calendário',
+            self::ReviewSaved => 'Salvou avaliação',
+            self::ReviewStatusChanged => 'Mudou situação da avaliação',
+            self::ReviewDeleted => 'Excluiu avaliação',
+            self::DataRequestReceived => 'Pedido LGPD recebido pelo site',
+            self::DataRequestResolved => 'Respondeu pedido LGPD',
         };
     }
 }

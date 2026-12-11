@@ -16,7 +16,14 @@
                 @endif
             </div>
         </div>
-        <a href="{{ route('admin.leads.edit', $lead) }}" class="adm-btn-ghost">Editar</a>
+        <div class="flex flex-wrap gap-2">
+            @if ($lead->student)
+                <a href="{{ route('admin.students.show', $lead->student) }}" class="adm-btn-ghost">Ver aluno →</a>
+            @elseif ($lead->stage === \App\Domain\Leads\Enums\LeadStage::Won)
+                <a href="{{ route('admin.students.create', ['lead' => $lead->id]) }}" class="adm-btn">Cadastrar como aluno</a>
+            @endif
+            <a href="{{ route('admin.leads.edit', $lead) }}" class="adm-btn-ghost">Editar</a>
+        </div>
     </div>
 
     @error('stage')

@@ -57,10 +57,10 @@
         </div>
     </form>
 
-    <ul class="flex flex-col gap-2">
+    <ul class="grid grid-cols-1 gap-2 2xl:grid-cols-2">
         @forelse ($leads as $lead)
             <li>
-                <a href="{{ route('admin.leads.show', $lead) }}" class="adm-card flex flex-col gap-2 !p-4 transition-colors hover:border-white/25 sm:flex-row sm:items-center sm:gap-4">
+                <a href="{{ route('admin.leads.show', $lead) }}" class="adm-card flex h-full flex-col gap-2 !p-4 transition-colors hover:border-white/25 sm:flex-row sm:items-center sm:gap-4">
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-semibold text-white">{{ $lead->name }}</p>
                         <p class="truncate text-sm text-davi-silver">
@@ -80,7 +80,7 @@
                 </a>
             </li>
         @empty
-            <li class="adm-card adm-muted">Nenhum lead encontrado.</li>
+            <li class="adm-card adm-muted 2xl:col-span-2">Nenhum lead encontrado.</li>
         @endforelse
     </ul>
 

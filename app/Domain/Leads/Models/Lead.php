@@ -6,6 +6,7 @@ use App\Domain\Leads\Enums\LeadPotential;
 use App\Domain\Leads\Enums\LeadSource;
 use App\Domain\Leads\Enums\LeadStage;
 use App\Domain\Leads\Support\Phone;
+use App\Domain\Students\Models\Student;
 use App\Models\User;
 use App\Policies\LeadPolicy;
 use Database\Factories\LeadFactory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
@@ -63,6 +65,16 @@ class Lead extends Model
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
+    }
+
+    /**
+     * Aluno criado a partir deste lead (depois da venda).
+     *
+     * @return HasOne<Student, $this>
+     */
+    public function student(): HasOne
+    {
+        return $this->hasOne(Student::class);
     }
 
     /**
