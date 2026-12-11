@@ -71,7 +71,7 @@
                     @foreach ($depoimentos as $i => $d)
                         <li class="depo-item shrink-0 w-[min(78vw,320px)] sm:w-[340px] lg:w-[400px]" data-i="{{ $i }}">
                             @if (!empty($d['review']))
-                                <figure class="relative flex flex-col overflow-hidden rounded-2xl border border-[#1f2a30] bg-[#0b1218] min-h-[200px] max-h-[460px] lg:max-h-[500px]">
+                                <figure class="depo-chat-bg relative flex flex-col overflow-hidden rounded-2xl border border-[#1f2a30] min-h-[200px] max-h-[460px] lg:max-h-[500px]">
                                     <figcaption class="flex items-center gap-3 h-[57px] px-4 bg-[#1b252d]">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-full bg-[#3a4650] font-poppins font-bold text-xs text-white">{{ mb_strtoupper(mb_substr($d['review']->author_name, 0, 1)) }}</span>
                                         <span class="min-w-0 truncate font-poppins font-semibold text-sm text-white">{{ $d['review']->author_name }}</span>
@@ -96,7 +96,7 @@
                                 <img src="{{ asset($d['image']) }}" alt="{{ $d['alt'] ?: 'Mensagem de aluno da TEAM DXavier' }}"
                                      class="block w-full h-auto rounded-2xl border border-white/10 select-none" draggable="false" loading="lazy">
                             @else
-                                <div class="relative overflow-hidden rounded-2xl border border-[#1f2a30] bg-[#0b1218] h-[430px] sm:h-[460px] lg:h-[var(--h)]" style="--h: {{ $d['h'] }}px">
+                                <div class="depo-chat-bg relative overflow-hidden rounded-2xl border border-[#1f2a30] h-[430px] sm:h-[460px] lg:h-[var(--h)]" style="--h: {{ $d['h'] }}px">
                                     <div class="flex items-center gap-3 h-[57px] px-4 bg-[#1b252d]">
                                         <span class="w-8 h-8 rounded-full bg-[#3a4650]"></span>
                                         <span class="h-[10px] w-[120px] rounded-full bg-[#3a4650]"></span>
