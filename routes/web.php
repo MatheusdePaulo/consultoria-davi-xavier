@@ -3,6 +3,7 @@
 use App\Http\Controllers\Site\ChatController;
 use App\Http\Controllers\Site\DataRequestController;
 use App\Http\Controllers\Site\PublicResultPhotoController;
+use App\Http\Controllers\Site\PublicReviewPhotoController;
 use App\Http\Controllers\Site\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,3 +53,8 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/site/resultados/{result}/{side}', PublicResultPhotoController::class)
     ->whereIn('side', ['antes', 'depois'])
     ->name('site.results.photo');
+
+// Fotos das conversas de depoimento aprovadas e autorizadas
+Route::get('/site/depoimentos/{review}/foto/{index}', PublicReviewPhotoController::class)
+    ->whereNumber('index')
+    ->name('site.reviews.photo');

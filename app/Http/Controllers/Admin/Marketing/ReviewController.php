@@ -9,6 +9,8 @@ use App\Domain\Core\Support\ComplianceWords;
 use App\Domain\Marketing\Enums\ReviewSource;
 use App\Domain\Marketing\Enums\ReviewStatus;
 use App\Domain\Marketing\Models\Review;
+use App\Domain\Results\Models\Result;
+use App\Domain\Results\Support\PrivatePhoto;
 use App\Domain\Students\Models\Student;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Marketing\ReviewRequest;
@@ -17,11 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Avaliações/depoimentos. Aprovar exige autorização do aluno para publicar.
+ * O depoimento é montado como conversa (mensagens do aluno e do Davi, texto ou foto).
  */
 class ReviewController extends Controller
 {
@@ -62,9 +67,10 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function store(ReviewRequest $request, AuditLogger $audit): RedirectResponse
+    public function store(ReviewRequest $request, PrivatePhoto $photos, AuditLogger $audit): RedirectResponse
     {
-        $review = new Review($request->safe()->except('authorized'));
+        $review = new Review($request->safe()->except(['authorized', 'messages']));
+        $review->messages = $this->conversation($request, $photos);
         $review->authorized_at = $request->boolean('authorized') ? now() : null;
         $review->save();
 
@@ -84,9 +90,11 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function update(ReviewRequest $request, Review $review, AuditLogger $audit): RedirectResponse
+    public function update(ReviewRequest $request, Review $review, PrivatePhoto $photos, AuditLogger $audit): RedirectResponse
     {
-        $review->fill($request->safe()->except('authorized'));
+        $oldPhotos = $review->photoPaths();
+        $review->fill($request->safe()->except(['authorized', 'messages']));
+        $review->messages = $this->conversation($request, $photos);
 
         if (! $request->boolean('authorized')) {
             $review->authorized_at = null;
@@ -101,11 +109,31 @@ class ReviewController extends Controller
 
         $review->save();
 
+        // Fotos tiradas da conversa saem do disco (com a cópia leve do site).
+        $removed = array_values(array_diff($oldPhotos, $review->photoPaths()));
+        Storage::disk(Result::DISK)->delete([...$removed, ...array_map(PrivatePhoto::siteVariantPath(...), $removed)]);
+
         if ($review->wasChanged()) {
             $audit->record(AuditEvent::ReviewSaved, $review, $audit->changesOf($review));
         }
 
         return redirect()->route('admin.reviews.index')->with('status', 'Avaliação atualizada.');
+    }
+
+    /**
+     * Foto de uma mensagem da conversa — só para quem está logado no painel.
+     */
+    public function photo(Review $review, int $index): StreamedResponse
+    {
+        Gate::authorize('view', $review);
+
+        $path = $review->photoAt($index);
+        abort_if($path === null || ! Storage::disk(Result::DISK)->exists($path), 404);
+
+        return Storage::disk(Result::DISK)->response($path, headers: [
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'Content-Disposition' => 'inline',
+        ]);
     }
 
     public function destroy(Review $review, AuditLogger $audit): RedirectResponse
@@ -116,5 +144,32 @@ class ReviewController extends Controller
         $review->delete();
 
         return redirect()->route('admin.reviews.index')->with('status', 'Avaliação excluída.');
+    }
+
+    /**
+     * Monta a conversa na ordem do formulário. Foto nova é guardada no disco privado (sem EXIF);
+     * foto que já existia continua com o mesmo arquivo (a validação garante que ela é desta avaliação).
+     *
+     * @return list<array{from: string, type: string, text?: string, photo?: string}>
+     */
+    private function conversation(ReviewRequest $request, PrivatePhoto $photos): array
+    {
+        $messages = [];
+
+        foreach ((array) $request->input('messages', []) as $index => $message) {
+            $entry = ['from' => $message['from'], 'type' => $message['type']];
+
+            if ($message['type'] === Review::TYPE_TEXT) {
+                $entry['text'] = trim((string) $message['text']);
+            } else {
+                $entry['photo'] = $request->hasFile("messages.{$index}.photo")
+                    ? $photos->store($request->file("messages.{$index}.photo"), 'reviews')
+                    : (string) $message['keep'];
+            }
+
+            $messages[] = $entry;
+        }
+
+        return $messages;
     }
 }

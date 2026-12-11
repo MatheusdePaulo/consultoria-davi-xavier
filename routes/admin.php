@@ -80,6 +80,7 @@ Route::prefix('painel')->name('admin.')->group(function () {
         Route::resource('marketing', MarketingPostController::class)->except('show')->parameters(['marketing' => 'post'])->names('marketing');
         Route::resource('avaliacoes', ReviewController::class)->except('show')->parameters(['avaliacoes' => 'review'])->names('reviews');
         Route::put('avaliacoes/{review}/situacao', [ReviewStatusController::class, 'update'])->name('reviews.status.update');
+        Route::get('avaliacoes/{review}/foto/{index}', [ReviewController::class, 'photo'])->whereNumber('index')->name('reviews.photo');
 
         // Pedidos LGPD (site → painel)
         Route::get('pedidos-lgpd', [DataRequestController::class, 'index'])->name('privacy.index');

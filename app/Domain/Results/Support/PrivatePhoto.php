@@ -62,7 +62,10 @@ class PrivatePhoto
         return $variant;
     }
 
-    public function store(UploadedFile $file): string
+    /**
+     * @param  string  $folder  pasta no disco privado ("results" para antes/depois, "reviews" para as fotos dos depoimentos)
+     */
+    public function store(UploadedFile $file, string $folder = 'results'): string
     {
         if (! function_exists('imagecreatefromstring')) {
             throw new RuntimeException('A extensão GD do PHP é necessária para tratar as fotos.');
@@ -80,7 +83,7 @@ class PrivatePhoto
         imagejpeg($image, null, self::QUALITY);
         $jpeg = (string) ob_get_clean();
 
-        $path = 'results/'.Str::random(40).'.jpg';
+        $path = $folder.'/'.Str::random(40).'.jpg';
         Storage::disk(Result::DISK)->put($path, $jpeg);
 
         return $path;

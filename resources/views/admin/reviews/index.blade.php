@@ -58,6 +58,10 @@
                 @endif
 
                 <div class="mt-auto flex flex-wrap items-center gap-1.5">
+                    @php $photoCount = count($review->photoPaths()); $messageCount = count($review->messages ?? []); @endphp
+                    @if ($messageCount > 1)
+                        <span class="adm-badge bg-white/5 text-davi-silver">{{ $messageCount }} mensagens{{ $photoCount ? ' · '.$photoCount.' foto'.($photoCount > 1 ? 's' : '') : '' }}</span>
+                    @endif
                     <span class="adm-badge {{ $review->status->badgeClasses() }}">{{ $review->status->label() }}</span>
                     @unless ($review->isAuthorized())
                         <span class="adm-badge bg-white/5 text-davi-silver">Sem autorização</span>

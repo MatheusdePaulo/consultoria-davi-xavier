@@ -14,7 +14,7 @@
      e com rosto/nome/telefone cobertos quando não houver autorização para isso.
      O link do WhatsApp vem de $whatsappUrl (definido no index.blade.php).
      PAINEL (Fase 6): havendo avaliações APROVADAS e AUTORIZADAS em Painel → Avaliações, elas substituem
-     os placeholders, no mesmo cartão de conversa (texto + nota).
+     os placeholders, no mesmo cartão de conversa: mensagens do aluno à esquerda, do Davi à direita (verde), e fotos.
      ===================================================================== --}}
 @php
     $whatsappUrl = $whatsappUrl ?? '#';
@@ -77,7 +77,20 @@
                                         <span class="min-w-0 truncate font-poppins font-semibold text-sm text-white">{{ $d['review']->author_name }}</span>
                                         <span class="ml-auto shrink-0 text-xs text-[#fbbf24]" aria-label="Nota {{ $d['review']->rating }} de 5">{{ str_repeat('★', $d['review']->rating) }}</span>
                                     </figcaption>
-                                    <blockquote class="m-4 self-start rounded-[10px] bg-[#1c2a33] px-3 py-2.5 font-body text-sm leading-relaxed text-white/90 line-clamp-[12] lg:line-clamp-[14] whitespace-pre-line">{{ $d['review']->body }}</blockquote>
+                                    {{-- Conversa na ordem do painel; o que passar da altura do cartão some num degradê no fim --}}
+                                    <div class="relative min-h-0 flex flex-col gap-2.5 p-4 overflow-hidden">
+                                        @foreach ($d['review']->messages ?? [] as $mi => $message)
+                                            @php $fromDavi = ($message['from'] ?? '') === \App\Domain\Marketing\Models\Review::FROM_DAVI; @endphp
+                                            @if (($message['type'] ?? '') === \App\Domain\Marketing\Models\Review::TYPE_PHOTO)
+                                                <img src="{{ route('site.reviews.photo', [$d['review'], $mi]) }}" alt="Foto enviada na conversa{{ $fromDavi ? ' pelo Davi' : ' pelo aluno' }}"
+                                                     class="{{ $fromDavi ? 'self-end' : 'self-start' }} w-[64%] h-auto max-h-[220px] object-cover rounded-[10px] select-none pointer-events-none"
+                                                     draggable="false" loading="lazy" decoding="async">
+                                            @else
+                                                <p class="{{ $fromDavi ? 'self-end bg-[#065f46] text-white' : 'self-start bg-[#1c2a33] text-white/90' }} max-w-[85%] rounded-[10px] px-3 py-2 font-body text-sm leading-relaxed whitespace-pre-line">{{ $message['text'] ?? '' }}</p>
+                                            @endif
+                                        @endforeach
+                                        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0b1218] to-transparent"></span>
+                                    </div>
                                 </figure>
                             @elseif (!empty($d['image']))
                                 <img src="{{ asset($d['image']) }}" alt="{{ $d['alt'] ?: 'Mensagem de aluno da TEAM DXavier' }}"
