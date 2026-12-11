@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Manter conectado neste aparelho": por quanto tempo (minutos). Padrão: 90 dias.
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 60 * 24 * 90),
         ],
     ],
 
