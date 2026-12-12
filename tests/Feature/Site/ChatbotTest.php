@@ -104,6 +104,43 @@ class ChatbotTest extends TestCase
         $this->assertTrue($lead->events()->where('type', LeadEventType::Note)->where('body', 'like', 'Voltou pelo chat%')->exists());
     }
 
+    public function test_lead_is_created_right_after_the_whatsapp_and_receives_the_answers_at_the_end(): void
+    {
+        $answersUrl = $this->postJson(route('chatbot.lead'), ['consent' => true, 'name' => 'Marina', 'phone' => '(85) 98888-7777'])
+            ->assertOk()
+            ->json('answers_url');
+
+        $lead = Lead::query()->firstOrFail();
+        $this->assertSame(LeadSource::Chatbot, $lead->source);
+        $this->assertSame('Deixou o WhatsApp no chat do site, mas não concluiu a triagem.', $lead->notes);
+
+        $this->postJson($answersUrl, ['goal' => 'Emagrecer', 'format' => 'Online', 'routine' => 'Não treino ainda'])->assertOk();
+
+        $this->assertSame('Objetivo: Emagrecer. Atendimento: Online. Rotina: Não treino ainda.', $lead->fresh()->notes);
+    }
+
+    public function test_answers_of_a_lead_already_in_the_funnel_become_a_note(): void
+    {
+        $lead = Lead::factory()->create(['phone' => '+5585988887777', 'notes' => 'Anotação do Davi']);
+
+        $answersUrl = $this->postJson(route('chatbot.lead'), ['consent' => true, 'name' => 'Marina', 'phone' => '85988887777'])->json('answers_url');
+        $this->postJson($answersUrl, ['goal' => 'Emagrecer'])->assertOk();
+
+        $this->assertSame('Anotação do Davi', $lead->fresh()->notes);
+        $this->assertTrue($lead->events()->where('type', LeadEventType::Note)->where('body', 'Respostas da triagem no chat do site. Objetivo: Emagrecer.')->exists());
+    }
+
+    public function test_answers_need_the_signed_link_returned_with_the_lead(): void
+    {
+        $answersUrl = $this->postJson(route('chatbot.lead'), ['consent' => true, 'name' => 'Marina', 'phone' => '85988887777'])->json('answers_url');
+        $lead = Lead::query()->firstOrFail();
+
+        $this->postJson(route('chatbot.lead.answers', ['lead' => $lead, 'novo' => 1]), ['goal' => 'Emagrecer'])->assertForbidden();
+        $this->postJson(str_replace('novo=1', 'novo=0', $answersUrl), ['goal' => 'Emagrecer'])->assertForbidden();
+
+        $this->assertSame('Deixou o WhatsApp no chat do site, mas não concluiu a triagem.', $lead->fresh()->notes);
+    }
+
     public function test_lead_requires_consent_a_valid_phone_and_no_bot_field(): void
     {
         $this->postJson(route('chatbot.lead'), ['name' => 'Ana', 'phone' => '85988887777'])->assertJsonValidationErrors('consent');

@@ -20,10 +20,11 @@
        • Pergunta ESCRITA: primeiro procura nas respostas fixas abaixo (FAQ), que não gastam crédito.
          Só o que fica FORA do roteiro vai para /chat/mensagem (Gemini, chave só no servidor).
          Sem IA ou com erro, cai na mensagem padrão de chamar o Davi no WhatsApp. As mensagens não são guardadas.
-       • Fim da triagem (com consentimento): pede o WhatsApp e cria o lead no painel (/chat/lead).
+       • Triagem (com consentimento): o WhatsApp é pedido logo depois do nome e já cria o lead no painel (/chat/lead),
+         mesmo que a pessoa desista no meio. No fim, as respostas vão para o link assinado que /chat/lead devolveu.
        • DOIS MODOS ($modo, definido na rota — routes/web.php):
            classificacao (/chat, vem da tela de entrada):
-             consentimento (LGPD) → nome → objetivo → atendimento → rotina → resumo + WhatsApp,
+             consentimento (LGPD) → nome → WhatsApp (cria o lead) → objetivo → atendimento → rotina → resumo + WhatsApp,
              depois responde dúvidas frequentes por palavras-chave.
            duvidas (/chat/duvidas, vem da landing page):
              só tira dúvidas (mesmas respostas por palavras-chave). Não pede nem guarda dados.
@@ -353,8 +354,8 @@
                         }
                     } else if (step === 'nome') {
                         data.nome = label;
-                        if (!await say(['Prazer, {nome}!', 'Qual é o seu principal objetivo agora?'], tk)) return;
-                        ask('Qual é o seu principal objetivo agora?', OBJ, 'objetivo');
+                        if (!await say(['Prazer, {nome}!', 'Qual é o seu WhatsApp com DDD? Assim o Davi consegue falar com você.'], tk)) return;
+                        ask('Qual é o seu WhatsApp com DDD?', [], 'whatsapp');
                     } else if (step === 'objetivo') {
                         data.objetivo = label;
                         if (!await say(['Anotado! Sem pressa: o objetivo pode ser ajustado depois, junto com o Davi.', 'Você prefere acompanhamento online ou presencial?'], tk)) return;
@@ -363,28 +364,35 @@
                         data.modalidade = label;
                         if (!await say(['Certo. E como está a sua rotina de atividade física hoje?'], tk)) return;
                         ask('Como está a sua rotina de atividade física hoje?', ROT, 'rotina');
-                    } else if (step === 'rotina') {
-                        data.rotina = label;
-                        if (!await say(['Perfeito, {nome}! Já tenho o suficiente para o Davi te entender.',
-                            'Quer que o Davi te chame no WhatsApp? Me passa o seu número com DDD.'], tk)) return;
-                        ask('Qual é o seu WhatsApp com DDD?', [{ label: 'Prefiro chamar eu mesmo', value: 'pular' }], 'whatsapp');
                     } else if (step === 'whatsapp') {
-                        if (value !== 'pular') {
+                        if (value === 'pular') {             // só por texto ("prefiro não"): não há botão de pular
+                            if (!await say(['Tudo bem! Sem o número o Davi não consegue te chamar, mas no fim te mostro o botão para você chamar ele.'], tk)) return;
+                        } else {
                             var res = null;
                             try {
-                                res = await post(LEAD_URL, { consent: true, name: data.nome, phone: label, goal: data.objetivo, format: data.modalidade, routine: data.rotina });
+                                res = await post(LEAD_URL, { consent: true, name: data.nome, phone: label });
                             } catch (e) { res = null; }
                             if (token_changed(tk)) return;
                             if (res && res.status === 422) {
                                 var msg = (res.body && res.body.errors && res.body.errors.phone) ? res.body.errors.phone[0] : 'Não consegui registrar esse número.';
                                 if (!await say([msg], tk)) return;
-                                ask('Qual é o seu WhatsApp com DDD?', [{ label: 'Prefiro chamar eu mesmo', value: 'pular' }], 'whatsapp');
+                                ask('Qual é o seu WhatsApp com DDD?', [], 'whatsapp');
                                 busy = false; input.focus(); return;
                             }
                             data.whatsapp = label;
-                            if (!await say([res && res.ok ? 'Anotado! O Davi vai te chamar em breve.' : 'Não consegui avisar o Davi agora, mas você pode chamar ele pelo botão abaixo.'], tk)) return;
+                            if (res && res.ok && res.body) { data.answersUrl = res.body.answers_url; }
+                            if (!await say([res && res.ok ? 'Anotado! O Davi vai te chamar em breve.' : 'Não consegui avisar o Davi agora, mas no fim te mostro o botão para você chamar ele.'], tk)) return;
                         }
-                        if (!await say(['Se você tem alguma lesão ou condição de saúde, conte direto para ele. E vale conversar com o seu médico antes de começar.',
+                        if (!await say(['Agora me conta: qual é o seu principal objetivo?'], tk)) return;
+                        ask('Qual é o seu principal objetivo agora?', OBJ, 'objetivo');
+                    } else if (step === 'rotina') {
+                        data.rotina = label;
+                        if (data.answersUrl) {
+                            try { await post(data.answersUrl, { goal: data.objetivo, format: data.modalidade, routine: data.rotina }); } catch (e) { /* o lead já existe; só ficam sem as respostas */ }
+                            if (token_changed(tk)) return;
+                        }
+                        if (!await say(['Perfeito, {nome}! Já tenho o suficiente para o Davi te entender.',
+                            'Se você tem alguma lesão ou condição de saúde, conte direto para ele. E vale conversar com o seu médico antes de começar.',
                             'Esse é o resumo da nossa conversa:'], tk)) return;
                         summary();
                         await sleep(500);

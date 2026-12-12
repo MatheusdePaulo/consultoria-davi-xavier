@@ -10,12 +10,16 @@ use App\Domain\Leads\Support\Phone;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Lead que concluiu a triagem no /chat (com consentimento LGPD).
+ * Lead da triagem do /chat (com consentimento LGPD).
+ * O WhatsApp é pedido logo depois do nome: o lead nasce ali, mesmo que a pessoa desista no meio.
+ * As respostas (objetivo, atendimento, rotina) chegam depois, em recordAnswers().
  * Telefone que já existe no funil não duplica: a triagem entra como anotação no lead existente.
  */
 class CaptureChatLead
 {
     public const CONSENT_VERSION = 'chat-v1';
+
+    public const UNFINISHED_TRIAGE_NOTE = 'Deixou o WhatsApp no chat do site, mas não concluiu a triagem.';
 
     public function __construct(private CreateLead $createLead) {}
 
@@ -32,7 +36,7 @@ class CaptureChatLead
             if ($existing !== null) {
                 $existing->events()->create([
                     'type' => LeadEventType::Note,
-                    'body' => "Voltou pelo chat do site. {$summary}",
+                    'body' => trim("Voltou pelo chat do site. {$summary}"),
                     'occurred_at' => now(),
                 ]);
                 $existing->forceFill(['consented_at' => now(), 'consent_ip' => $ip, 'consent_version' => self::CONSENT_VERSION])->save();
@@ -45,12 +49,39 @@ class CaptureChatLead
                 'phone' => $phone,
                 'source' => LeadSource::Chatbot,
                 'next_step' => 'Chamar no WhatsApp (veio do chat do site)',
-                'notes' => $summary,
+                'notes' => $summary !== '' ? $summary : self::UNFINISHED_TRIAGE_NOTE,
             ]);
             $lead->forceFill(['consented_at' => now(), 'consent_ip' => $ip, 'consent_version' => self::CONSENT_VERSION])->save();
 
             return $lead;
         });
+    }
+
+    /**
+     * Respostas da triagem de um lead que já deixou o WhatsApp.
+     * Lead criado agora pelo chat: as respostas viram as observações dele. Lead que já existia: entram como anotação.
+     *
+     * @param  array{goal?: ?string, format?: ?string, routine?: ?string}  $answers
+     */
+    public function recordAnswers(Lead $lead, array $answers, bool $isNewLead): void
+    {
+        $summary = $this->summary($answers);
+
+        if ($summary === '') {
+            return;
+        }
+
+        if ($isNewLead) {
+            $lead->update(['notes' => $summary]);
+
+            return;
+        }
+
+        $lead->events()->create([
+            'type' => LeadEventType::Note,
+            'body' => "Respostas da triagem no chat do site. {$summary}",
+            'occurred_at' => now(),
+        ]);
     }
 
     /**

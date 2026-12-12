@@ -35,6 +35,7 @@ Route::view('/chat/duvidas', 'pages.chatbot', ['modo' => 'duvidas'])->name('chat
 // Back-end do chat: a chave da IA fica no servidor. Limite de uso por IP (AppServiceProvider).
 Route::post('/chat/mensagem', [ChatController::class, 'message'])->middleware('throttle:chat')->name('chatbot.message');
 Route::post('/chat/lead', [ChatController::class, 'lead'])->middleware('throttle:chat-lead')->name('chatbot.lead');
+Route::post('/chat/lead/{lead}/respostas', [ChatController::class, 'answers'])->middleware(['signed:relative', 'throttle:chat'])->name('chatbot.lead.answers');
 
 /*
 |--------------------------------------------------------------------------
