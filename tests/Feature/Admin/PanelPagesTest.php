@@ -26,7 +26,12 @@ class PanelPagesTest extends TestCase
         $this->get(route('admin.leads.index'))->assertOk()->assertSee('Leads & FUP');
         $this->get(route('admin.leads.create'))->assertOk()->assertSee('Etapa inicial');
         $this->get(route('admin.daily-entries.edit'))->assertOk()->assertSee('Faturamento de caixa');
-        $this->get(route('admin.automation.edit'))->assertOk()->assertSee('Importar planilha antiga')->assertSee('Pedido de avaliação');
+        $this->get(route('admin.automation.edit', ['mes' => '2026-02']))
+            ->assertOk()
+            ->assertSee('Importar planilha antiga')
+            ->assertDontSee('Mensagens-modelo')                                   // as mensagens ficam com a Assistente de vendas
+            ->assertSee('Como mudar')
+            ->assertSeeInOrder(['Sem. 4', 'dias 19 a 25', 'Sem. 5', 'dias 26 a 28']);   // "fim" = último dia de fevereiro
         $this->get(route('admin.settings.edit'))->assertOk()->assertSee('Termo de autorização de imagem');
         $this->get(route('admin.students.index'))->assertOk()->assertSee('Renovações')->assertSee('Em atraso');
         $this->get(route('admin.students.create'))->assertOk()->assertSee('Novo aluno');

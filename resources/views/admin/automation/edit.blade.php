@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="adm-title">Automação</h1>
-    <p class="adm-muted mt-1 mb-6">Metas, mensagens-modelo, semanas do mês e importação da planilha antiga.</p>
+    <p class="adm-muted mt-1 mb-6">Metas, semanas do mês e importação da planilha antiga.</p>
 
     <div class="flex flex-col gap-4">
         {{-- Metas --}}
@@ -32,29 +32,29 @@
             </form>
         </section>
 
-        {{-- Mensagens-modelo --}}
-        <section class="adm-card">
-            <h2 class="adm-subtitle">Mensagens-modelo (WhatsApp)</h2>
-            <p class="adm-muted mt-1">Use <code class="text-white">{nome}</code> para o primeiro nome do lead ou aluno. Evite prometer resultado e a palavra "treino".</p>
-            <form method="POST" action="{{ route('admin.automation.templates.update') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
-                @csrf
-                @method('PUT')
-                @foreach (['welcome_template' => 'Boas-vindas', 'fup_template_1' => 'FUP 1', 'fup_template_2' => 'FUP 2', 'fup_template_3' => 'FUP 3', 'renewal_template' => 'Renovação (aluno)', 'payment_reminder_template' => 'Lembrete de parcela (aluno)', 'pix_charge_template' => 'Cobrança no Pix (parcela)', 'review_request_template' => 'Pedido de avaliação (aluno)'] as $field => $label)
-                    <div>
-                        <label for="f-{{ $field }}" class="adm-label">{{ $label }}</label>
-                        <textarea id="f-{{ $field }}" name="automation[{{ $field }}]" rows="3" maxlength="600" required class="adm-input">{{ old("automation.$field", $settings["automation.$field"]) }}</textarea>
-                        @error("automation.$field") <p class="adm-error">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
-                <div class="lg:col-span-2"><button type="submit" class="adm-btn">Salvar mensagens</button></div>
-            </form>
-        </section>
-
         <div class="grid gap-4 lg:grid-cols-2">
             {{-- Semanas --}}
             <section class="adm-card">
                 <h2 class="adm-subtitle">Semanas do mês</h2>
-                <p class="mt-2 text-sm">Hoje: <code class="text-white">{{ $settings['metrics.week_ranges'] }}</code></p>
+                <p class="adm-muted mt-1">
+                    Define como o mês é dividido em semanas na Visão geral e no relatório em PDF (Sem. 1, Sem. 2…).
+                    Serve para comparar uma semana com a outra do mesmo jeito que era feito na planilha.
+                </p>
+                <p class="mt-3 text-sm">Configuração atual: <code class="text-white">{{ $settings['metrics.week_ranges'] }}</code></p>
+                <p class="mt-2 text-sm text-davi-silver">Em {{ $month->translatedFormat('F') }} isso fica assim:</p>
+                <ul class="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+                    @foreach ($weeks as $index => $week)
+                        <li><span class="font-semibold text-white">Sem. {{ $index + 1 }}</span> · dias {{ $week['start']->day }} a {{ $week['end']->day }}</li>
+                    @endforeach
+                </ul>
+                <details class="mt-3 text-sm">
+                    <summary class="cursor-pointer font-semibold text-white">Como mudar</summary>
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-davi-silver">
+                        <li>Cada semana é "dia inicial-dia final", separadas por vírgula. Ex.: <code class="text-white">5-11</code> = do dia 5 ao dia 11.</li>
+                        <li>A primeira começa no dia <code class="text-white">1</code>, uma emenda na outra (sem pular nem repetir dia) e a última termina em <code class="text-white">fim</code> (último dia do mês, seja 28, 30 ou 31).</li>
+                        <li>Semanas de domingo a sábado, por exemplo, mudam a cada mês; por isso o padrão usa dias fixos, como na planilha.</li>
+                    </ul>
+                </details>
                 <a href="{{ route('admin.settings.edit') }}#f-metrics-week_ranges" class="mt-3 inline-block text-sm text-davi-red hover:underline">Alterar nas configurações</a>
             </section>
 

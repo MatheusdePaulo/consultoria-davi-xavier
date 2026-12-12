@@ -100,7 +100,6 @@ Route::prefix('painel')->name('admin.')->group(function () {
 
         Route::get('automacao', [AutomationController::class, 'edit'])->name('automation.edit');
         Route::put('automacao/metas', [AutomationController::class, 'updateGoals'])->name('automation.goals.update');
-        Route::put('automacao/mensagens', [AutomationController::class, 'updateTemplates'])->name('automation.templates.update');
         Route::post('automacao/importar', [MetricsImportController::class, 'store'])->name('automation.import.store');
         Route::put('automacao/importar', [MetricsImportController::class, 'update'])->name('automation.import.update');
 
