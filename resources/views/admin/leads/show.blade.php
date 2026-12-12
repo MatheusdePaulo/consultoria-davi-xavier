@@ -77,14 +77,83 @@
                         <h2 class="adm-subtitle">Registrar venda</h2>
                         <p class="adm-muted mt-1">
                             Vai contar como <strong class="text-white">{{ $lead->went_through_followup ? 'Venda FUP' : 'Venda nova' }}</strong>
-                            {{ $lead->went_through_followup ? '(o lead passou por follow-up)' : '' }} e entra no Fat. Bruto.
+                            {{ $lead->went_through_followup ? '(o lead passou por follow-up)' : '' }} e entra no Fat. Bruto. O lead vira aluno com as parcelas, e o que já foi pago entra no Fat. Caixa.
                         </p>
-                        <form method="POST" action="{{ route('admin.leads.sales.store', $lead) }}" class="mt-3 grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end">
-                            @csrf
-                            <x-admin.field name="amount" label="Valor (R$)" inputmode="decimal" placeholder="3.200,00" required />
-                            <x-admin.field name="sold_on" label="Data" type="date" :value="today()->format('Y-m-d')" class="[color-scheme:dark]" required />
-                            <button type="submit" class="adm-btn h-12">Registrar</button>
-                        </form>
+                        @if ($plans->isEmpty())
+                            <p class="adm-muted mt-3">
+                                Nenhum plano ativo.
+                                @can('manage-settings') <a href="{{ route('admin.plans.index') }}" class="text-davi-red hover:underline">Cadastre um plano</a> primeiro. @endcan
+                            </p>
+                        @else
+                            @php
+                                $planPrices = $plans->mapWithKeys(fn ($plan) => [$plan->id => number_format($plan->price_cents / 100, 2, ',', '.')]);
+                                $firstPlan = $plans->first();
+                            @endphp
+                            <form method="POST" action="{{ route('admin.leads.sales.store', $lead) }}" class="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3"
+                                  x-data="{ prices: @js($planPrices), amount: @js(old('amount', number_format($firstPlan->price_cents / 100, 2, ',', '.'))), terms: @js(old('payment_terms', 'upfront')), method: @js(old('method', 'pix')) }">
+                                @csrf
+                                <div>
+                                    <label for="f-plan" class="adm-label">Plano</label>
+                                    <select id="f-plan" name="plan_id" class="adm-input" @change="amount = prices[$event.target.value]">
+                                        @foreach ($plans as $plan)
+                                            <option value="{{ $plan->id }}" @selected((string) old('plan_id') === (string) $plan->id)>{{ $plan->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('plan_id') <p class="adm-error">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="f-amount" class="adm-label">Valor total (R$)</label>
+                                    <input id="f-amount" name="amount" x-model="amount" inputmode="decimal" placeholder="3.200,00" required @class(['adm-input', '!border-red-500' => $errors->has('amount')])>
+                                    @error('amount') <p class="adm-error">{{ $message }}</p> @enderror
+                                </div>
+                                <x-admin.field name="sold_on" label="Data da venda" type="date" :value="today()->format('Y-m-d')" class="[color-scheme:dark]" required />
+
+                                <fieldset>
+                                    <legend class="adm-label">Pagamento</legend>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        @foreach (\App\Domain\Leads\Enums\PaymentTerms::cases() as $option)
+                                            <label class="flex h-12 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold transition"
+                                                   :class="terms === '{{ $option->value }}' ? 'border-davi-red bg-davi-red/15 text-white' : 'border-white/10 text-davi-silver hover:border-white/30'">
+                                                <input type="radio" name="payment_terms" value="{{ $option->value }}" x-model="terms" class="sr-only"> {{ $option->label() }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </fieldset>
+                                <fieldset>
+                                    <legend class="adm-label">Forma</legend>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        @foreach ([\App\Domain\Students\Enums\PaymentMethod::Pix, \App\Domain\Students\Enums\PaymentMethod::CreditCard] as $option)
+                                            <label class="flex h-12 cursor-pointer items-center justify-center rounded-xl border text-sm font-semibold transition"
+                                                   :class="method === '{{ $option->value }}' ? 'border-davi-red bg-davi-red/15 text-white' : 'border-white/10 text-davi-silver hover:border-white/30'">
+                                                <input type="radio" name="method" value="{{ $option->value }}" x-model="method" class="sr-only"> {{ $option === \App\Domain\Students\Enums\PaymentMethod::CreditCard ? 'Cartão' : $option->label() }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    @error('method') <p class="adm-error">{{ $message }}</p> @enderror
+                                </fieldset>
+
+                                <template x-if="terms === 'installments'">
+                                    <div>
+                                        <label for="f-installments" class="adm-label">Parcelas</label>
+                                        <input id="f-installments" name="installments" type="number" min="2" max="24" value="{{ old('installments', 12) }}" required class="adm-input">
+                                        @error('installments') <p class="adm-error">{{ $message }}</p> @enderror
+                                    </div>
+                                </template>
+                                <template x-if="terms === 'installments' && method === 'pix'">
+                                    <div class="contents">
+                                        <x-admin.field name="first_due_on" label="1º vencimento" type="date" :value="old('first_due_on', today()->format('Y-m-d'))" class="[color-scheme:dark]" required hint="As outras vencem no mesmo dia dos meses seguintes." />
+                                        <label class="flex items-center gap-2 self-center text-sm">
+                                            <input type="checkbox" name="first_paid" value="1" @checked(old('first_paid')) class="h-4 w-4 accent-davi-red"> 1ª parcela já paga na venda
+                                        </label>
+                                    </div>
+                                </template>
+                                <p x-show="terms === 'installments' && method === 'credit_card'" x-cloak class="adm-hint self-center sm:col-span-2 2xl:col-span-1">
+                                    No cartão a operadora paga sozinha: uma parcela por mês, a partir de um mês depois da venda. Não precisa cobrar.
+                                </p>
+
+                                <div class="sm:col-span-2 2xl:col-span-3"><button type="submit" class="adm-btn h-12">Registrar venda</button></div>
+                            </form>
+                        @endif
                     </section>
                 @endif
             @endcan
@@ -169,9 +238,20 @@
                         <h2 class="adm-subtitle">Vendas</h2>
                         <ul class="mt-3 flex flex-col gap-2 text-sm">
                             @foreach ($lead->sales as $sale)
-                                <li class="flex justify-between gap-3"><span>{{ $sale->sold_on->format('d/m/Y') }} · {{ $sale->type->label() }}</span><span class="font-semibold text-white">{{ \App\Domain\Core\Support\Money::format($sale->amount_cents) }}</span></li>
+                                <li>
+                                    <p class="flex justify-between gap-3">
+                                        <span>{{ $sale->sold_on->format('d/m/Y') }} · {{ $sale->type->label() }}@if ($sale->membership?->payment_method) · {{ $sale->membership->payments->count() > 1 ? $sale->membership->payments->count().'x' : 'à vista' }} no {{ $sale->membership->payment_method === \App\Domain\Students\Enums\PaymentMethod::CreditCard ? 'cartão' : 'Pix' }}@endif</span>
+                                        <span class="font-semibold text-white">{{ \App\Domain\Core\Support\Money::format($sale->amount_cents) }}</span>
+                                    </p>
+                                    @if ($sale->membership && $sale->membership->payments->count() > 1)
+                                        @include('admin.leads.partials.installments', ['payments' => $sale->membership->payments, 'chargeUrl' => fn ($payment) => $lead->whatsappUrl($payment->chargeMessage($pixChargeTemplate, $pixKey))])
+                                    @endif
+                                </li>
                             @endforeach
                         </ul>
+                        @if ($lead->student)
+                            <a href="{{ route('admin.students.show', $lead->student) }}" class="mt-3 inline-block text-sm text-davi-red hover:underline">Dar baixa nas parcelas em Alunos →</a>
+                        @endif
                     </section>
                 @endif
             @endcan

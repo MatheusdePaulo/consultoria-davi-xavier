@@ -3,11 +3,18 @@
 namespace App\Http\Requests\Admin\Leads;
 
 use App\Domain\Core\Support\Money;
+use App\Domain\Leads\Enums\PaymentTerms;
+use App\Domain\Students\Enums\PaymentMethod;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
 
+/**
+ * Venda fechada no lead: valor, plano e como foi paga (à vista ou a prazo, Pix ou cartão).
+ * A prazo pede o número de parcelas; no Pix, também o 1º vencimento.
+ */
 class StoreSaleRequest extends FormRequest
 {
     /**
@@ -27,6 +34,12 @@ class StoreSaleRequest extends FormRequest
         return [
             'amount' => ['required', 'string', 'max:20'],
             'sold_on' => ['required', 'date', 'before_or_equal:today'],
+            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
+            'payment_terms' => ['required', Rule::enum(PaymentTerms::class)],
+            'method' => ['required', Rule::in([PaymentMethod::Pix->value, PaymentMethod::CreditCard->value])],
+            'installments' => ['exclude_unless:payment_terms,installments', 'required', 'integer', 'min:2', 'max:24'],
+            'first_due_on' => ['exclude_unless:payment_terms,installments', 'exclude_unless:method,pix', 'required', 'date', 'after_or_equal:sold_on'],
+            'first_paid' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:190'],
         ];
     }
@@ -58,11 +71,25 @@ class StoreSaleRequest extends FormRequest
         return Money::parse($this->validated('amount'));
     }
 
+    public function paymentTerms(): PaymentTerms
+    {
+        return PaymentTerms::from($this->validated('payment_terms'));
+    }
+
+    public function paymentMethod(): PaymentMethod
+    {
+        return PaymentMethod::from($this->validated('method'));
+    }
+
     /**
      * @return array<string, string>
      */
     public function attributes(): array
     {
-        return ['amount' => 'valor', 'sold_on' => 'data da venda', 'notes' => 'observação'];
+        return [
+            'amount' => 'valor', 'sold_on' => 'data da venda', 'notes' => 'observação', 'plan_id' => 'plano',
+            'payment_terms' => 'à vista ou a prazo', 'method' => 'forma de pagamento', 'installments' => 'parcelas',
+            'first_due_on' => '1º vencimento',
+        ];
     }
 }

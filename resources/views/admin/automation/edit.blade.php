@@ -39,7 +39,7 @@
             <form method="POST" action="{{ route('admin.automation.templates.update') }}" class="mt-4 grid gap-4 lg:grid-cols-2">
                 @csrf
                 @method('PUT')
-                @foreach (['welcome_template' => 'Boas-vindas', 'fup_template_1' => 'FUP 1', 'fup_template_2' => 'FUP 2', 'fup_template_3' => 'FUP 3', 'renewal_template' => 'Renovação (aluno)', 'payment_reminder_template' => 'Lembrete de parcela (aluno)', 'review_request_template' => 'Pedido de avaliação (aluno)'] as $field => $label)
+                @foreach (['welcome_template' => 'Boas-vindas', 'fup_template_1' => 'FUP 1', 'fup_template_2' => 'FUP 2', 'fup_template_3' => 'FUP 3', 'renewal_template' => 'Renovação (aluno)', 'payment_reminder_template' => 'Lembrete de parcela (aluno)', 'pix_charge_template' => 'Cobrança no Pix (parcela)', 'review_request_template' => 'Pedido de avaliação (aluno)'] as $field => $label)
                     <div>
                         <label for="f-{{ $field }}" class="adm-label">{{ $label }}</label>
                         <textarea id="f-{{ $field }}" name="automation[{{ $field }}]" rows="3" maxlength="600" required class="adm-input">{{ old("automation.$field", $settings["automation.$field"]) }}</textarea>

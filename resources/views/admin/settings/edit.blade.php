@@ -20,6 +20,7 @@
                 <x-admin.field name="company[instagram]" label="Instagram" :value="$settings['company.instagram']" placeholder="@teamdxavier" />
                 <x-admin.field name="company[email]" label="E-mail de contato" type="email" :value="$settings['company.email']" />
                 <x-admin.field name="company[domain]" label="Domínio" :value="$settings['company.domain']" />
+                <x-admin.field name="company[pix_key]" label="Chave Pix" :value="$settings['company.pix_key']" hint="Vai na mensagem de cobrança das parcelas no Pix." />
                 <x-admin.field name="company[cnpj]" label="CNPJ (se houver)" :value="$settings['company.cnpj']" />
                 <x-admin.field name="company[professional_registry]" label="Registro profissional (se houver)" :value="$settings['company.professional_registry']"
                                hint="Só preencha se existir (ex.: CREF). Não use título que ainda não tem." />

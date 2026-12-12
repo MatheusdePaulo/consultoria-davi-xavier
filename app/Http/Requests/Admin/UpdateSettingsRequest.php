@@ -47,6 +47,7 @@ class UpdateSettingsRequest extends FormRequest
             'company.email' => ['nullable', 'email', 'max:190'],
             'company.cnpj' => ['nullable', 'string', 'max:20'],
             'company.professional_registry' => ['nullable', 'string', 'max:60'],
+            'company.pix_key' => ['nullable', 'string', 'max:120'],
 
             'compliance.results_disclaimer' => ['required', 'string', 'max:500'],
             'compliance.testimonials_disclaimer' => ['required', 'string', 'max:500'],
@@ -77,6 +78,7 @@ class UpdateSettingsRequest extends FormRequest
             'company.owner_name' => 'nome do responsável',
             'company.whatsapp' => 'WhatsApp',
             'company.email' => 'e-mail',
+            'company.pix_key' => 'chave Pix',
             'compliance.results_disclaimer' => 'aviso de resultados',
             'compliance.testimonials_disclaimer' => 'aviso de depoimentos',
             'compliance.chatbot_disclaimer' => 'aviso do chatbot',

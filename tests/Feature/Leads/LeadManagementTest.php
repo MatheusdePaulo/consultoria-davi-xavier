@@ -7,6 +7,7 @@ use App\Domain\Leads\Enums\LeadStage;
 use App\Domain\Leads\Enums\SaleType;
 use App\Domain\Leads\Models\Lead;
 use App\Domain\Leads\Models\Sale;
+use App\Domain\Students\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -72,8 +73,11 @@ class LeadManagementTest extends TestCase
 
         $this->actingAs($owner)->post(route('admin.leads.stage.store', $lead), ['stage' => LeadStage::FollowUp->value]);
         $this->actingAs($owner)->post(route('admin.leads.sales.store', $lead), [
+            'plan_id' => Plan::factory()->create()->id,
             'amount' => '3.200,00',
             'sold_on' => now()->toDateString(),
+            'payment_terms' => 'upfront',
+            'method' => 'pix',
         ])->assertRedirect(route('admin.leads.show', $lead));
 
         $sale = Sale::query()->firstOrFail();

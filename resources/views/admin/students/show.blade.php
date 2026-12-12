@@ -73,7 +73,7 @@
                 @if ($canSeeMoney)
                     <section class="adm-card">
                         <h2 class="adm-subtitle">Parcelas</h2>
-                        <p class="adm-muted mt-1">Parcela paga entra no Fat. Caixa do dia do pagamento.</p>
+                        <p class="adm-muted mt-1">Parcela paga entra no Fat. Caixa do dia do pagamento. @if ($current->payment_method === \App\Domain\Students\Enums\PaymentMethod::CreditCard) No cartão a operadora paga sozinha: cada parcela entra na data dela. @endif</p>
                         @error('paid_on') <p class="adm-error">{{ $message }}</p> @enderror
                         <ul class="mt-3 flex flex-col divide-y divide-white/5">
                             @foreach ($current->payments as $payment)
@@ -94,6 +94,9 @@
                                             </form>
                                         @else
                                             <form method="POST" action="{{ route('admin.payments.receive', $payment) }}" class="flex flex-wrap items-center gap-2">
+                                                @if ($payment->isChargeable() && ($chargeUrl = $student->whatsappUrl($payment->chargeMessage($pixChargeTemplate, $pixKey))))
+                                                    <a href="{{ $chargeUrl }}" target="_blank" rel="noopener" class="adm-btn-ghost !h-9 !px-4">Cobrar</a>
+                                                @endif
                                                 @csrf
                                                 <input type="date" name="paid_on" value="{{ today()->format('Y-m-d') }}" max="{{ today()->format('Y-m-d') }}" aria-label="Data do pagamento" class="adm-input !h-9 !w-auto !px-3 text-sm [color-scheme:dark]">
                                                 <select name="method" aria-label="Forma de pagamento" class="adm-input !h-9 !w-auto !px-3 text-sm">

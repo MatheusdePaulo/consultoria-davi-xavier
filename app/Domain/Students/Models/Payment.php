@@ -2,6 +2,7 @@
 
 namespace App\Domain\Students\Models;
 
+use App\Domain\Core\Support\Money;
 use App\Domain\Metrics\Support\MetricsCache;
 use App\Domain\Students\Enums\PaymentMethod;
 use App\Domain\Students\Enums\PaymentStatus;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Parcela de um período. Paga (paid_on preenchido) entra no Fat. Caixa daquele dia.
+ * Parcela de cartão já nasce com paid_on = vencimento: a operadora paga sozinha, sem cobrança.
  */
 #[Fillable(['membership_id', 'student_id', 'installment', 'installments', 'amount_cents', 'due_on', 'paid_on', 'method', 'received_by'])]
 class Payment extends Model
@@ -67,9 +69,31 @@ class Payment extends Model
     public function status(): PaymentStatus
     {
         return match (true) {
+            $this->paid_on !== null && $this->paid_on->gt(CarbonImmutable::today()) => PaymentStatus::Scheduled,
             $this->paid_on !== null => PaymentStatus::Paid,
             $this->due_on->lt(CarbonImmutable::today()) => PaymentStatus::Overdue,
             default => PaymentStatus::Pending,
         };
+    }
+
+    /**
+     * Parcela em aberto de período combinado no Pix: tem botão "Cobrar" (WhatsApp).
+     */
+    public function isChargeable(): bool
+    {
+        return $this->paid_on === null && $this->membership?->payment_method === PaymentMethod::Pix;
+    }
+
+    /**
+     * Preenche a mensagem de cobrança. {nome} fica para o whatsappUrl() do aluno.
+     */
+    public function chargeMessage(string $template, string $pixKey): string
+    {
+        return strtr($template, [
+            '{parcela}' => "{$this->installment}/{$this->installments}",
+            '{valor}' => Money::format($this->amount_cents),
+            '{vencimento}' => $this->due_on->format('d/m/Y'),
+            '{pix}' => $pixKey !== '' ? $pixKey : 'a mesma chave de antes',
+        ]);
     }
 }

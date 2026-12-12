@@ -109,6 +109,8 @@ class StudentController extends Controller
             'methods' => PaymentMethod::cases(),
             'nextStart' => $current ? $current->ends_on->addDay() : today()->toImmutable(),
             'renewalSoon' => $current !== null && $current->daysLeft() <= (int) $settings->get('students.renewal_notice_days'),
+            'pixChargeTemplate' => (string) $settings->get('automation.pix_charge_template'),
+            'pixKey' => (string) $settings->get('company.pix_key'),
             'templates' => array_filter([
                 'Renovação' => $settings->get('automation.renewal_template'),
                 'Lembrete de parcela' => $canSeeMoney ? $settings->get('automation.payment_reminder_template') : null,

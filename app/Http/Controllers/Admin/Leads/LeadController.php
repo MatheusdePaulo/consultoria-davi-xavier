@@ -10,6 +10,7 @@ use App\Domain\Leads\Enums\LeadSource;
 use App\Domain\Leads\Enums\LeadStage;
 use App\Domain\Leads\Models\Lead;
 use App\Domain\Leads\Support\Phone;
+use App\Domain\Students\Models\Plan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Leads\LeadRequest;
 use App\Models\User;
@@ -81,8 +82,10 @@ class LeadController extends Controller
 
         $lead->load(['events' => fn ($query) => $query->with('user:id,name')->orderByDesc('occurred_at')->orderByDesc('id'), 'owner:id,name', 'student:id,lead_id']);
 
-        if ($request->user()->can('access-finance')) {
-            $lead->load(['sales' => fn ($query) => $query->orderByDesc('sold_on')]);
+        $canSeeMoney = $request->user()->can('access-finance');
+
+        if ($canSeeMoney) {
+            $lead->load(['sales' => fn ($query) => $query->with('membership.payments')->orderByDesc('sold_on')]);
         }
 
         return view('admin.leads.show', [
@@ -94,6 +97,9 @@ class LeadController extends Controller
                 'FUP 2' => $settings->get('automation.fup_template_2'),
                 'FUP 3' => $settings->get('automation.fup_template_3'),
             ],
+            'plans' => $canSeeMoney ? Plan::query()->where('is_active', true)->orderBy('name')->get() : collect(),
+            'pixChargeTemplate' => (string) $settings->get('automation.pix_charge_template'),
+            'pixKey' => (string) $settings->get('company.pix_key'),
         ]);
     }
 

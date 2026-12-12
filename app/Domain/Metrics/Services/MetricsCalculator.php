@@ -140,6 +140,7 @@ class MetricsCalculator
             ->selectRaw('DATE(paid_on) as day, SUM(amount_cents) as amount')
             ->whereNotNull('paid_on')
             ->whereBetween('paid_on', [$first->startOfDay(), $last->endOfDay()])
+            ->where('paid_on', '<=', CarbonImmutable::today()->endOfDay())   // cartão: a parcela de data futura só entra quando o dia chega
             ->groupBy(DB::raw('DATE(paid_on)'))
             ->toBase()
             ->get();

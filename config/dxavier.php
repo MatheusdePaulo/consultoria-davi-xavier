@@ -22,6 +22,8 @@ return [
         'email' => '',
         'cnpj' => '',
         'professional_registry' => '',
+        // Vai na mensagem de cobrança das parcelas no Pix.
+        'pix_key' => '',
     ],
 
     'compliance' => [
@@ -43,6 +45,8 @@ return [
         // Alunos (Fase 3) e avaliações (Fase 5)
         'renewal_template' => 'Oi, {nome}! Seu período de acompanhamento está chegando ao fim. Quero conversar com você sobre os próximos passos. Quando fica bom para você?',
         'payment_reminder_template' => 'Oi, {nome}! Passando para lembrar da parcela do acompanhamento. Se já pagou, me manda o comprovante, por favor. Qualquer coisa, estou por aqui!',
+        // Cobrança de parcela no Pix (botão "Cobrar"): {parcela}, {valor}, {vencimento} e {pix} são trocados na hora.
+        'pix_charge_template' => 'Oi, {nome}! Passando para lembrar da parcela {parcela} do acompanhamento: {valor}, com vencimento em {vencimento}. Chave Pix: {pix}. Se já pagou, me manda o comprovante, por favor!',
         'review_request_template' => 'Oi, {nome}! Sua opinião é muito importante para mim. Pode me contar em poucas palavras como está sendo o acompanhamento? Se eu puder usar seu depoimento no site, me avisa também.',
     ],
 
