@@ -27,6 +27,8 @@ use App\Http\Controllers\Admin\Students\MembershipController;
 use App\Http\Controllers\Admin\Students\PaymentController;
 use App\Http\Controllers\Admin\Students\PlanController;
 use App\Http\Controllers\Admin\Students\StudentController;
+use App\Http\Controllers\Admin\Students\StudentPhotoController;
+use App\Http\Controllers\Admin\Students\StudentResultController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +66,10 @@ Route::prefix('painel')->name('admin.')->group(function () {
         // Alunos, pagamentos e renovações
         Route::resource('alunos', StudentController::class)->parameters(['alunos' => 'student'])->names('students');
         Route::post('alunos/{student}/periodos', [MembershipController::class, 'store'])->name('students.memberships.store');
+        Route::post('alunos/{student}/fotos', [StudentPhotoController::class, 'store'])->name('students.photos.store');
+        Route::get('alunos/{student}/fotos/{photo}', [StudentPhotoController::class, 'file'])->scopeBindings()->name('students.photos.file');
+        Route::delete('alunos/{student}/fotos/{photo}', [StudentPhotoController::class, 'destroy'])->scopeBindings()->name('students.photos.destroy');
+        Route::post('alunos/{student}/antes-depois', [StudentResultController::class, 'store'])->name('students.results.store');
         Route::post('parcelas/{payment}/baixa', [PaymentController::class, 'store'])->name('payments.receive');
         Route::delete('parcelas/{payment}/baixa', [PaymentController::class, 'destroy'])->name('payments.revert');
         Route::resource('planos', PlanController::class)->only(['index', 'store', 'update'])->parameters(['planos' => 'plan'])->names('plans');

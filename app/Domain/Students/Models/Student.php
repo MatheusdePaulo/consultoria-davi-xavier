@@ -59,6 +59,16 @@ class Student extends Model
     }
 
     /**
+     * Fotos de acompanhamento, da mais antiga para a mais nova (a ordem em que o aluno foi mandando).
+     *
+     * @return HasMany<StudentPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(StudentPhoto::class)->orderBy('taken_on')->orderBy('id');
+    }
+
+    /**
      * O antes/depois mais recente: vira a "foto" do aluno na lista, para reconhecer quem é quem.
      *
      * @return HasOne<Result, $this>

@@ -145,6 +145,8 @@
                     </ul>
                 </details>
             @endif
+
+            @include('admin.students.partials.photos')
         </div>
 
         <aside class="flex flex-col gap-4">

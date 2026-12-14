@@ -92,7 +92,7 @@ class StudentController extends Controller
         Gate::authorize('view', $student);
 
         $canSeeMoney = $request->user()->can('access-finance');
-        $student->load(['lead:id,name', 'memberships' => fn ($query) => $query->orderByDesc('ends_on'), 'results' => fn ($query) => $query->latest()]);
+        $student->load(['lead:id,name', 'memberships' => fn ($query) => $query->orderByDesc('ends_on'), 'results' => fn ($query) => $query->latest(), 'photos']);
 
         if ($canSeeMoney) {
             $student->load('memberships.payments');

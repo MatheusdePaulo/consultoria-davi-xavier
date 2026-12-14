@@ -27,6 +27,8 @@ enum AuditEvent: string
     case StudentCreated = 'student.created';
     case StudentUpdated = 'student.updated';
     case StudentDeleted = 'student.deleted';
+    case StudentPhotosAdded = 'student.photos_added';
+    case StudentPhotoDeleted = 'student.photo_deleted';
     case MembershipStarted = 'membership.started';
     case PaymentReceived = 'payment.received';
     case PaymentReverted = 'payment.reverted';
@@ -67,6 +69,8 @@ enum AuditEvent: string
             self::StudentCreated => 'Cadastrou aluno',
             self::StudentUpdated => 'Alterou aluno',
             self::StudentDeleted => 'Excluiu aluno',
+            self::StudentPhotosAdded => 'Adicionou fotos do aluno',
+            self::StudentPhotoDeleted => 'Excluiu foto do aluno',
             self::MembershipStarted => 'Abriu período do aluno',
             self::PaymentReceived => 'Deu baixa em parcela',
             self::PaymentReverted => 'Desfez baixa de parcela',
