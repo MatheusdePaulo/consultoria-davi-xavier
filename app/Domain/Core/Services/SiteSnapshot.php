@@ -92,10 +92,9 @@ class SiteSnapshot
             DB::transaction(function () use ($snapshot, $chatLeads, &$rows): void {
                 $current = $this->tables();
 
+                // Tabela criada depois da cópia (ex.: fotos dos alunos) estava vazia naquela hora: esvazia também.
                 foreach ($current as $table) {
-                    if (array_key_exists($table, $snapshot['tables'])) {
-                        DB::table($table)->delete();
-                    }
+                    DB::table($table)->delete();
                 }
 
                 foreach ($snapshot['tables'] as $table => $records) {

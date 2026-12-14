@@ -5,6 +5,8 @@ namespace Tests\Feature\Admin;
 use App\Domain\Core\Services\Settings;
 use App\Domain\Leads\Enums\LeadSource;
 use App\Domain\Leads\Models\Lead;
+use App\Domain\Students\Models\Student;
+use App\Domain\Students\Models\StudentPhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -63,6 +65,24 @@ class SiteSnapshotTest extends TestCase
         $this->assertSame('chave-da-entrega', app(Settings::class)->get('company.pix_key'));
         $this->assertFileExists("{$this->storage}/app/private/results/entrega.jpg");
         $this->assertFileDoesNotExist("{$this->storage}/app/private/results/teste.jpg");
+    }
+
+    public function test_restore_empties_tables_created_after_the_snapshot(): void
+    {
+        $this->artisan('app:snapshot')->assertSuccessful();
+
+        // Cópia feita antes de existir a tabela de fotos dos alunos.
+        $file = "{$this->storage}/app/snapshots/entrega/database.json";
+        $snapshot = json_decode(File::get($file), true);
+        unset($snapshot['tables']['student_photos']);
+        File::put($file, json_encode($snapshot));
+
+        StudentPhoto::factory()->create();
+
+        $this->artisan('app:restore-snapshot', ['--force' => true])->assertSuccessful();
+
+        $this->assertSame(0, StudentPhoto::query()->count());
+        $this->assertSame(0, Student::query()->count());
     }
 
     public function test_restore_asks_before_erasing_and_needs_a_snapshot(): void
