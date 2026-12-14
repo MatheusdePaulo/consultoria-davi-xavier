@@ -35,7 +35,7 @@
             {{-- Mudar de etapa --}}
             <section class="adm-card" x-data="{ stage: '' }">
                 <h2 class="adm-subtitle">Mudar etapa</h2>
-                <p class="adm-muted mt-1">Cada mudança entra nas métricas do dia escolhido.</p>
+                <p class="adm-muted mt-1">Cada mudança entra nas métricas do dia em "Quando". Ao agendar, o dia da call vira o próximo follow-up.</p>
                 <form method="POST" action="{{ route('admin.leads.stage.store', $lead) }}" class="mt-3">
                     @csrf
                     <div class="flex flex-wrap gap-2">
@@ -49,11 +49,17 @@
                         @endforeach
                     </div>
                     <input type="hidden" name="stage" :value="stage">
-                    <div x-cloak x-show="stage" x-transition class="mt-3 grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
+                    <div x-cloak x-show="stage" x-transition class="mt-3 grid gap-3 sm:items-end" :class="stage === '{{ \App\Domain\Leads\Enums\LeadStage::Scheduled->value }}' ? 'sm:grid-cols-[180px_180px_1fr_auto]' : 'sm:grid-cols-[180px_1fr_auto]'">
                         <div>
                             <label for="f-occurred" class="adm-label">Quando</label>
                             <input id="f-occurred" type="date" name="occurred_on" value="{{ today()->format('Y-m-d') }}" max="{{ today()->format('Y-m-d') }}" class="adm-input [color-scheme:dark]">
                         </div>
+                        <template x-if="stage === '{{ \App\Domain\Leads\Enums\LeadStage::Scheduled->value }}'">
+                            <div>
+                                <label for="f-call-on" class="adm-label">Dia da call</label>
+                                <input id="f-call-on" type="date" name="call_on" min="{{ today()->format('Y-m-d') }}" class="adm-input [color-scheme:dark]">
+                            </div>
+                        </template>
                         <div>
                             <label for="f-stage-note" class="adm-label">Anotação (opcional)</label>
                             <input id="f-stage-note" name="note" maxlength="500" class="adm-input" placeholder="Ex.: call marcada para quinta 19h">

@@ -18,6 +18,8 @@ use RuntimeException;
 
 /**
  * Etapa do lead como recurso: store = mudar de etapa, destroy = desfazer a última mudança.
+ * Ao agendar, o dia da call (pode ser futuro) vira o próximo follow-up do lead;
+ * a data "Quando" continua sendo o dia em que a mudança entra nas métricas.
  */
 class LeadStageController extends Controller
 {
@@ -34,6 +36,12 @@ class LeadStageController extends Controller
 
         if ($event === null) {
             return back()->with('status', "O lead já está em {$to->label()}.");
+        }
+
+        $callOn = $request->validated('call_on');
+
+        if ($to === LeadStage::Scheduled && $callOn !== null) {
+            $lead->update(['next_followup_at' => CarbonImmutable::parse($callOn)->setTime(12, 0)]);
         }
 
         $audit->record(AuditEvent::LeadStageChanged, $lead, ['from' => $from->value, 'to' => $to->value]);

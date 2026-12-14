@@ -57,6 +57,33 @@ class LeadManagementTest extends TestCase
         $this->assertSame(0, $lead->events()->where('to_stage', LeadStage::Scheduled)->count());
     }
 
+    public function test_scheduling_accepts_a_future_call_day_and_sets_it_as_the_next_follow_up(): void
+    {
+        $lead = Lead::factory()->stage(LeadStage::Responded)->create();
+        $callDay = now()->addDays(7)->toDateString();
+
+        $this->actingAs(User::factory()->create())->post(route('admin.leads.stage.store', $lead), [
+            'stage' => LeadStage::Scheduled->value,
+            'occurred_on' => now()->toDateString(),
+            'call_on' => $callDay,
+        ])->assertSessionHasNoErrors();
+
+        $lead->refresh();
+        $this->assertSame(LeadStage::Scheduled, $lead->stage);
+        $this->assertSame($callDay, $lead->next_followup_at->toDateString());
+        $this->assertTrue($lead->events()->latest('id')->firstOrFail()->occurred_at->isToday());
+    }
+
+    public function test_call_day_cannot_be_in_the_past(): void
+    {
+        $lead = Lead::factory()->stage(LeadStage::Responded)->create();
+
+        $this->actingAs(User::factory()->create())->post(route('admin.leads.stage.store', $lead), [
+            'stage' => LeadStage::Scheduled->value,
+            'call_on' => now()->subDay()->toDateString(),
+        ])->assertSessionHasErrors('call_on');
+    }
+
     public function test_stage_cannot_jump_to_won_without_registering_a_sale(): void
     {
         $lead = Lead::factory()->create();

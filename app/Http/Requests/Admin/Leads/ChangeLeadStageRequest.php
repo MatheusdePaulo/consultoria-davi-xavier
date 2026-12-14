@@ -25,6 +25,7 @@ class ChangeLeadStageRequest extends FormRequest
         return [
             'stage' => ['required', Rule::enum(LeadStage::class)->only(LeadStage::quickTargets())],
             'occurred_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'call_on' => ['nullable', 'date', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -34,6 +35,6 @@ class ChangeLeadStageRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['stage' => 'etapa', 'occurred_on' => 'data', 'note' => 'anotação'];
+        return ['stage' => 'etapa', 'occurred_on' => 'data', 'call_on' => 'dia da call', 'note' => 'anotação'];
     }
 }
