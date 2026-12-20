@@ -13,9 +13,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Período de acompanhamento. Criado só pela action StartMembership (que gera as parcelas).
- * Aberto pela venda do lead: sale_id aponta a venda e payment_method diz se foi no Pix ou no cartão.
+ * Aberto pela venda do lead: sale_id aponta a venda. payment_method diz se foi no Pix ou no cartão
+ * (vazio nos períodos antigos); card_installments, em quantas vezes passou no cartão.
  */
-#[Fillable(['student_id', 'plan_id', 'plan_name', 'kind', 'starts_on', 'ends_on', 'price_cents', 'created_by', 'sale_id', 'payment_method'])]
+#[Fillable(['student_id', 'plan_id', 'plan_name', 'kind', 'starts_on', 'ends_on', 'price_cents', 'created_by', 'sale_id', 'payment_method', 'card_installments'])]
 class Membership extends Model
 {
     /**
@@ -29,6 +30,7 @@ class Membership extends Model
             'ends_on' => 'immutable_date',
             'price_cents' => 'integer',
             'payment_method' => PaymentMethod::class,
+            'card_installments' => 'integer',
         ];
     }
 
@@ -54,6 +56,23 @@ class Membership extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->chaperone()->orderBy('installment');
+    }
+
+    /**
+     * Como foi pago, para mostrar: "à vista no Pix", "12x no cartão", "entrada + 5x no Pix". Nulo nos períodos antigos.
+     */
+    public function paymentSummary(): ?string
+    {
+        if ($this->payment_method === null) {
+            return null;
+        }
+
+        $installments = $this->payments->reject(fn (Payment $payment): bool => $payment->isDownPayment());
+        $times = $this->card_installments ?? $installments->count();
+        $method = $this->payment_method === PaymentMethod::CreditCard ? 'cartão' : $this->payment_method->label();
+        $hasDownPayment = $installments->count() < $this->payments->count();
+
+        return ($hasDownPayment ? 'entrada + ' : '').($times > 1 || $hasDownPayment ? "{$times}x" : 'à vista')." no {$method}";
     }
 
     /**

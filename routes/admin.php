@@ -66,6 +66,7 @@ Route::prefix('painel')->name('admin.')->group(function () {
         // Alunos, pagamentos e renovações
         Route::resource('alunos', StudentController::class)->parameters(['alunos' => 'student'])->names('students');
         Route::post('alunos/{student}/periodos', [MembershipController::class, 'store'])->name('students.memberships.store');
+        Route::patch('alunos/{student}/periodos/{membership}/valor', [MembershipController::class, 'updatePrice'])->scopeBindings()->name('students.memberships.price');
         Route::post('alunos/{student}/fotos', [StudentPhotoController::class, 'store'])->name('students.photos.store');
         Route::get('alunos/{student}/fotos/{photo}', [StudentPhotoController::class, 'file'])->scopeBindings()->name('students.photos.file');
         Route::delete('alunos/{student}/fotos/{photo}', [StudentPhotoController::class, 'destroy'])->scopeBindings()->name('students.photos.destroy');

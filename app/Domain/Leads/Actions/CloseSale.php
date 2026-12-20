@@ -16,12 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Venda fechada no lead: registra a venda (Fat. Bruto), cadastra o lead como aluno (ou usa o aluno que já existe)
- * e abre o período com as parcelas. Assim cada parcela existe num lugar só e o Fat. Caixa não conta duas vezes.
- *
- *  - À vista: uma parcela, já paga na data da venda.
- *  - A prazo no cartão: a operadora paga sozinha, uma parcela por mês a partir de um mês depois da venda
- *    (já nascem com paid_on = vencimento, sem cobrança).
- *  - A prazo no Pix: parcelas mensais a partir do 1º vencimento; as em aberto têm botão "Cobrar".
+ * e abre o período com as parcelas (regras de cada forma de pagamento na StartMembership).
+ * Assim cada parcela existe num lugar só e o Fat. Caixa não conta duas vezes.
  */
 class CloseSale
 {
@@ -39,34 +35,17 @@ class CloseSale
         bool $firstInstallmentPaid = false,
         ?User $actor = null,
         ?string $notes = null,
+        int $downPaymentCents = 0,
     ): Sale {
-        return DB::transaction(function () use ($lead, $plan, $amountCents, $soldOn, $terms, $method, $installments, $firstDueOn, $firstInstallmentPaid, $actor, $notes): Sale {
+        return DB::transaction(function () use ($lead, $plan, $amountCents, $soldOn, $terms, $method, $installments, $firstDueOn, $firstInstallmentPaid, $actor, $notes, $downPaymentCents): Sale {
             $sale = $this->registerSale->handle($lead, $amountCents, $soldOn, $actor, $notes);
             $student = $lead->student()->first() ?? $this->createStudent($lead);
 
-            $isUpfront = $terms === PaymentTerms::Upfront;
-            $installments = $isUpfront ? 1 : $installments;
-            $firstDueOn = match (true) {
-                $isUpfront => $soldOn,
-                $method === PaymentMethod::CreditCard => $soldOn->addMonthNoOverflow(),
-                default => $firstDueOn ?? $soldOn,
-            };
-
-            $membership = $this->startMembership->handle($student, $plan, $soldOn, $amountCents, $installments, $firstDueOn, $actor);
-            $membership->update(['sale_id' => $sale->id, 'payment_method' => $method]);
-
-            foreach ($membership->payments as $payment) {
-                $paidOn = match (true) {
-                    $isUpfront => $soldOn,
-                    $method === PaymentMethod::CreditCard => $payment->due_on,
-                    $firstInstallmentPaid && $payment->installment === 1 => $soldOn,
-                    default => null,
-                };
-
-                if ($paidOn !== null) {
-                    $payment->update(['paid_on' => $paidOn, 'method' => $method, 'received_by' => $actor?->getKey()]);
-                }
-            }
+            $membership = $this->startMembership->handle(
+                $student, $plan, $soldOn, $amountCents, $terms, $method,
+                $terms === PaymentTerms::Upfront ? 1 : $installments, $firstDueOn, $firstInstallmentPaid, $actor, $downPaymentCents,
+            );
+            $membership->update(['sale_id' => $sale->id]);
 
             return $sale->load('membership.payments', 'membership.student');
         });

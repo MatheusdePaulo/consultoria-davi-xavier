@@ -28,7 +28,7 @@ class PaymentController extends Controller
 
         $audit->record(AuditEvent::PaymentReceived, $payment, ['student_id' => $payment->student_id, 'amount_cents' => $payment->amount_cents]);
 
-        return back()->with('status', "Parcela {$payment->installment}/{$payment->installments} paga.");
+        return back()->with('status', ($payment->isDownPayment() ? 'Entrada' : "Parcela {$payment->label()}").' paga.');
     }
 
     public function destroy(Payment $payment, AuditLogger $audit): RedirectResponse

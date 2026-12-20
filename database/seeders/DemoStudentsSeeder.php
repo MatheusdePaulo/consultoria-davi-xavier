@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Domain\Leads\Enums\LeadStage;
+use App\Domain\Leads\Enums\PaymentTerms;
 use App\Domain\Leads\Models\Lead;
 use App\Domain\Marketing\Enums\PostChannel;
 use App\Domain\Marketing\Enums\PostStatus;
@@ -51,7 +52,7 @@ class DemoStudentsSeeder extends Seeder
 
             $plan = $index % 3 === 0 ? $shortPlan : $yearPlan;
             $startsOn = $plan === $shortPlan ? $today->subDays(mt_rand(60, 95)) : $today->subDays(mt_rand(5, 300));
-            $membership = $startMembership->handle($student, $plan, $startsOn, $plan->price_cents, $plan->installments, $startsOn, $owner, PaymentMethod::Pix);
+            $membership = $startMembership->handle($student, $plan, $startsOn, $plan->price_cents, PaymentTerms::Installments, PaymentMethod::Pix, $plan->installments, $startsOn, true, $owner);
 
             // Parcelas vencidas: quase todas pagas no dia; algumas ficam em atraso.
             foreach ($membership->payments()->where('installment', '>', 1)->where('due_on', '<', $today)->get() as $payment) {

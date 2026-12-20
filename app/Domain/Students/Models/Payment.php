@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Parcela de um período. Paga (paid_on preenchido) entra no Fat. Caixa daquele dia.
- * Parcela de cartão já nasce com paid_on = vencimento: a operadora paga sozinha, sem cobrança.
+ * Cartão parcelado vira uma parcela só, paga no dia seguinte (a operadora antecipa).
+ * A entrada do Pix parcelado é a parcela 0.
  */
 #[Fillable(['membership_id', 'student_id', 'installment', 'installments', 'amount_cents', 'due_on', 'paid_on', 'method', 'received_by'])]
 class Payment extends Model
@@ -76,6 +77,19 @@ class Payment extends Model
         };
     }
 
+    public function isDownPayment(): bool
+    {
+        return $this->installment === 0;
+    }
+
+    /**
+     * "Entrada" ou "2/5".
+     */
+    public function label(): string
+    {
+        return $this->isDownPayment() ? 'Entrada' : "{$this->installment}/{$this->installments}";
+    }
+
     /**
      * Parcela em aberto de período combinado no Pix: tem botão "Cobrar" (WhatsApp).
      */
@@ -90,7 +104,7 @@ class Payment extends Model
     public function chargeMessage(string $template, string $pixKey): string
     {
         return strtr($template, [
-            '{parcela}' => "{$this->installment}/{$this->installments}",
+            '{parcela}' => $this->label(),
             '{valor}' => Money::format($this->amount_cents),
             '{vencimento}' => $this->due_on->format('d/m/Y'),
             '{pix}' => $pixKey !== '' ? $pixKey : 'a mesma chave de antes',

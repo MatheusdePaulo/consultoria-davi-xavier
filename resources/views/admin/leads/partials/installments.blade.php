@@ -3,7 +3,7 @@
     @foreach ($payments as $payment)
         @php $state = $payment->status(); @endphp
         <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-xs">
-            <span class="w-10 font-semibold text-white">{{ $payment->installment }}/{{ $payment->installments }}</span>
+            <span class="w-16 font-semibold text-white">{{ $payment->label() }}</span>
             <span class="w-20 text-davi-silver">{{ $payment->due_on->format('d/m/Y') }}</span>
             <span class="w-24 font-semibold tabular-nums text-white">{{ \App\Domain\Core\Support\Money::format($payment->amount_cents) }}</span>
             <span class="adm-badge {{ $state->badgeClasses() }}">{{ $state->label() }}</span>

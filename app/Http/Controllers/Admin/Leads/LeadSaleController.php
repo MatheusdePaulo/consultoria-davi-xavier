@@ -33,6 +33,7 @@ class LeadSaleController extends Controller
             $request->boolean('first_paid'),
             $request->user(),
             $request->validated('notes'),
+            $request->downPaymentCents(),
         );
         $membership = $sale->membership;
 
@@ -44,8 +45,8 @@ class LeadSaleController extends Controller
 
         $audit->record(AuditEvent::MembershipStarted, $membership, [
             'student_id' => $membership->student_id, 'kind' => $membership->kind->value,
-            'price_cents' => $membership->price_cents, 'installments' => $membership->payments->count(),
-            'payment_method' => $membership->payment_method?->value,
+            'price_cents' => $membership->price_cents, 'installments' => $membership->card_installments ?? $membership->payments->reject->isDownPayment()->count(),
+            'payment_method' => $membership->payment_method?->value, 'down_payment_cents' => $request->downPaymentCents(),
         ]);
 
         return redirect()->route('admin.leads.show', $lead)->with('status', "{$sale->type->label()} registrada. {$lead->name} já está em Alunos, com as parcelas.");

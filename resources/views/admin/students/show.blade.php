@@ -42,14 +42,29 @@
                     $total = max(1, $current->starts_on->diffInDays($current->ends_on));
                     $elapsed = min(100, max(0, round($current->starts_on->diffInDays(today(), false) / $total * 100)));
                 @endphp
-                <section @class(['adm-card', 'adm-card-accent' => $renewalSoon]) x-data="{ renew: {{ $errors->any() ? 'true' : 'false' }} }">
+                <section @class(['adm-card', 'adm-card-accent' => $renewalSoon]) x-data="{ renew: {{ $errors->any() && ! $errors->has('new_price') ? 'true' : 'false' }}, fixPrice: {{ $errors->has('new_price') ? 'true' : 'false' }} }">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p class="text-xs text-davi-silver">{{ $current->kind->label() }}</p>
                             <h2 class="adm-subtitle">{{ $current->plan_name }}</h2>
                             <p class="mt-1 text-sm">{{ $current->starts_on->format('d/m/Y') }} → {{ $current->ends_on->format('d/m/Y') }}
-                                @if ($canSeeMoney) · <span class="text-white">{{ Money::format($current->price_cents) }}</span> @endif
+                                @if ($canSeeMoney)
+                                    · <span class="text-white">{{ Money::format($current->price_cents) }}</span>
+                                    <button type="button" @click="fixPrice = !fixPrice" class="ml-1 text-xs text-davi-silver underline hover:text-white" :aria-expanded="fixPrice">corrigir valor</button>
+                                @endif
                             </p>
+                            @if ($canSeeMoney)
+                                <form x-cloak x-show="fixPrice" x-transition method="POST" action="{{ route('admin.students.memberships.price', [$student, $current]) }}" class="mt-3 flex flex-wrap items-start gap-2">
+                                    @csrf
+                                    @method('PATCH')
+                                    <div>
+                                        <input name="new_price" value="{{ old('new_price', number_format($current->price_cents / 100, 2, ',', '.')) }}" inputmode="decimal" required aria-label="Valor total correto (R$)" @class(['adm-input !h-10 !w-40', '!border-red-500' => $errors->has('new_price')])>
+                                        @error('new_price') <p class="adm-error">{{ $message }}</p> @enderror
+                                    </div>
+                                    <button type="submit" class="adm-btn !h-10 !px-4">Salvar e recalcular</button>
+                                    <p class="adm-hint w-full">As parcelas são divididas de novo com o valor certo (a entrada não muda). Datas e baixas continuam iguais. Se veio de venda do lead, o Fat. Bruto também é corrigido.</p>
+                                </form>
+                            @endif
                         </div>
                         <span @class(['adm-badge', 'bg-red-500/15 text-red-300' => $days < 0, 'bg-amber-500/15 text-amber-300' => $days >= 0 && $renewalSoon, 'bg-white/5 text-davi-silver' => ! $renewalSoon])>
                             {{ $days < 0 ? 'Terminou há '.abs($days).' dia(s)' : ($days === 0 ? 'Termina hoje' : 'Faltam '.$days.' dia(s)') }}
@@ -73,13 +88,13 @@
                 @if ($canSeeMoney)
                     <section class="adm-card">
                         <h2 class="adm-subtitle">Parcelas</h2>
-                        <p class="adm-muted mt-1">Parcela paga entra no Fat. Caixa do dia do pagamento. @if ($current->payment_method === \App\Domain\Students\Enums\PaymentMethod::CreditCard) No cartão a operadora paga sozinha: cada parcela entra na data dela. @endif</p>
+                        <p class="adm-muted mt-1">Parcela paga entra no Fat. Caixa do dia do pagamento. @if ($current->card_installments) Passou {{ $current->card_installments }}x no cartão: o valor cheio cai no dia seguinte (a operadora antecipa). @endif</p>
                         @error('paid_on') <p class="adm-error">{{ $message }}</p> @enderror
                         <ul class="mt-3 flex flex-col divide-y divide-white/5">
                             @foreach ($current->payments as $payment)
                                 @php $state = $payment->status(); @endphp
                                 <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
-                                    <span class="w-12 font-semibold text-white">{{ $payment->installment }}/{{ $payment->installments }}</span>
+                                    <span class="w-16 font-semibold text-white">{{ $payment->label() }}</span>
                                     <span class="w-28">{{ $payment->due_on->format('d/m/Y') }}</span>
                                     <span class="w-28 font-semibold tabular-nums text-white">{{ Money::format($payment->amount_cents) }}</span>
                                     <span class="adm-badge {{ $state->badgeClasses() }}">{{ $state->label() }}</span>

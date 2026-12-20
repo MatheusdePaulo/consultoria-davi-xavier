@@ -147,6 +147,12 @@
                                 </template>
                                 <template x-if="terms === 'installments' && method === 'pix'">
                                     <div class="contents">
+                                        <div>
+                                            <label for="f-down-payment" class="adm-label">Entrada (R$, opcional)</label>
+                                            <input id="f-down-payment" name="down_payment" value="{{ old('down_payment') }}" inputmode="decimal" placeholder="800,00" @class(['adm-input', '!border-red-500' => $errors->has('down_payment')])>
+                                            @error('down_payment') <p class="adm-error">{{ $message }}</p> @enderror
+                                            <p class="adm-hint">Paga na venda. O restante é dividido nas parcelas.</p>
+                                        </div>
                                         <x-admin.field name="first_due_on" label="1º vencimento" type="date" :value="old('first_due_on', today()->format('Y-m-d'))" class="[color-scheme:dark]" required hint="As outras vencem no mesmo dia dos meses seguintes." />
                                         <label class="flex items-center gap-2 self-center text-sm">
                                             <input type="checkbox" name="first_paid" value="1" @checked(old('first_paid')) class="h-4 w-4 accent-davi-red"> 1ª parcela já paga na venda
@@ -154,7 +160,7 @@
                                     </div>
                                 </template>
                                 <p x-show="terms === 'installments' && method === 'credit_card'" x-cloak class="adm-hint self-center sm:col-span-2 2xl:col-span-1">
-                                    No cartão a operadora paga sozinha: uma parcela por mês, a partir de um mês depois da venda. Não precisa cobrar.
+                                    No cartão parcelado o valor cheio cai no dia seguinte à venda (a operadora antecipa). Entra inteiro no Fat. Caixa desse dia, sem parcelas nos meses seguintes.
                                 </p>
 
                                 <div class="sm:col-span-2 2xl:col-span-3"><button type="submit" class="adm-btn h-12">Registrar venda</button></div>
@@ -246,7 +252,7 @@
                             @foreach ($lead->sales as $sale)
                                 <li>
                                     <p class="flex justify-between gap-3">
-                                        <span>{{ $sale->sold_on->format('d/m/Y') }} · {{ $sale->type->label() }}@if ($sale->membership?->payment_method) · {{ $sale->membership->payments->count() > 1 ? $sale->membership->payments->count().'x' : 'à vista' }} no {{ $sale->membership->payment_method === \App\Domain\Students\Enums\PaymentMethod::CreditCard ? 'cartão' : 'Pix' }}@endif</span>
+                                        <span>{{ $sale->sold_on->format('d/m/Y') }} · {{ $sale->type->label() }}@if ($summary = $sale->membership?->paymentSummary()) · {{ $summary }}@endif</span>
                                         <span class="font-semibold text-white">{{ \App\Domain\Core\Support\Money::format($sale->amount_cents) }}</span>
                                     </p>
                                     @if ($sale->membership && $sale->membership->payments->count() > 1)
